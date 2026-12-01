@@ -27,6 +27,7 @@ class ApiProblemAdvice extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        RequestTrace.selected(request).ifPresent(trace -> trace.add(RequestTrace.Stage.VALIDATION_REJECTED));
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Dữ liệu không hợp lệ");
         problem.setTitle("Validation failed");
         problem.setProperty("errors", exception.getBindingResult().getFieldErrors().stream()
@@ -38,6 +39,7 @@ class ApiProblemAdvice extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        RequestTrace.selected(request).ifPresent(trace -> trace.add(RequestTrace.Stage.BODY_PARSE_REJECTED));
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Nội dung JSON không hợp lệ");
         problem.setTitle("Invalid request body");
         return handleExceptionInternal(exception, problem, headers, status, request);
@@ -57,6 +59,7 @@ class ApiProblemAdvice extends ResponseEntityExceptionHandler {
             WebRequest request) {
         if (body instanceof ProblemDetail problem) {
             problem.setProperty("requestId", requestId(request));
+            RequestTrace.selected(request).ifPresent(trace -> problem.setProperty("trace", trace.snapshot()));
         }
         return super.createResponseEntity(body, headers, status, request);
     }

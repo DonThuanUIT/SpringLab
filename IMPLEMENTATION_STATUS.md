@@ -1,6 +1,6 @@
 # SpringLab implementation status
 
-2026-12-01 · **Phases 0–3 complete. JPA backend ready for review.**
+2026-12-01 · **Phases 0–4 complete. Request Journey backend ready for review.**
 
 ## Milestones
 
@@ -10,7 +10,7 @@
 - [x] Scaffold Maven Wrapper and frontend lockfile. Resolve dependencies, start both services, verify health and seed.
 - [x] Implement and verify the Transaction Disaster backend (AC04–AC07).
 - [x] Implement and verify the JPA Performance Race backend (AC08–AC09).
-- [ ] Implement and verify Request Journey (AC01–AC03).
+- [x] Implement and verify the Request Journey backend (AC01–AC03).
 - [ ] Integrate Dashboard and the three lab UIs (AC00, AC10).
 - [ ] Run P0 builds, live browser smoke, restart and exposure checks (AC11, AC12, AC15). Update README with verified commands and rehearse the five-minute demo.
 
@@ -123,3 +123,66 @@ Ran from `backend/` with `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1`.
 ### Scope and open checks
 
 JPA remains **Coming soon** until the frontend route is integrated. REST Journey, browser verification for the JPA lab, and deployment remain pending. The [seminar deployment proposal](docs/06-seminar-deployment.md#anonymous-access-and-visitor-data) and D09 record direct anonymous access and temporary hosted sandbox sessions as a future rollout prerequisite. The transaction `LOCAL_DEMO` implementation continues to serve the local demo.
+
+## Phase 4 delivery · 2026-12-01
+
+**Request Journey backend verified against AC01–AC03.** With the `demo` profile, `POST /api/v1/labs/rest/orders` accepts the documented DTO in memory. There is no order persistence. The catalog keeps Request Journey **Coming soon** until Phase 5 integrates its page.
+
+### Commands and verification
+
+Ran from `backend/` with `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1`.
+
+- `.\mvnw.cmd -B -ntp '-Dtest=RequestJourneyIntegrationTest,RequestJourneyProfileTest' test` exited **0**. **38 tests**, zero failures, errors, or skipped.
+- `.\mvnw.cmd -B -ntp test` exited **0**. **82 tests**, zero failures, errors, or skipped. All 44 previously passing backend tests still passed, including AC04–AC09.
+- Real MVC tests verified DTO boundaries and required fields, unreadable bodies and scalar rejection, response UUID correlation, concurrent and sequential isolation, and demo profile gating. A deliberate service failure returned generic HTTP 500 with only the three stages observed before the service body. A subsequent valid request returned its own complete trace.
+- Requests rejected before a Request Journey handler was selected returned problem bodies without a Request Journey trace. An unknown path returned HTTP 404, GET on the order path returned HTTP 405 with `Allow: POST`, and `text/plain` on the order path returned HTTP 415 with `Accept: application/json`.
+
+### Phase 5 integration examples
+
+The three bodies below came from focused test HTTP responses. Each response's `X-Request-Id` matched its body `requestId`. Use the bodies as contract examples during integration. The UI should render its own live response values.
+
+**Accepted · HTTP 200 · application/json**
+
+Request
+
+```json
+{"productId":1,"quantity":2,"customerName":"Demo"}
+```
+
+Response
+
+```json
+{"requestId":"faa9172e-a085-4f7f-9293-da30b52c3c31","accepted":true,"productId":1,"quantity":2,"customerName":"Demo","trace":[{"stage":"FILTER_ENTER","elapsedMs":6.0E-4},{"stage":"HANDLER_SELECTED","elapsedMs":0.4987},{"stage":"CONTROLLER_ENTER","elapsedMs":1.4121},{"stage":"SERVICE_ENTER","elapsedMs":2.2435}]}
+```
+
+**Negative quantity · HTTP 400 · application/problem+json**
+
+Request
+
+```json
+{"productId":1,"quantity":-5,"customerName":"Demo"}
+```
+
+Response
+
+```json
+{"type":"about:blank","title":"Validation failed","status":400,"detail":"D\u1EEF li\u1EC7u kh\u00F4ng h\u1EE3p l\u1EC7","instance":"/api/v1/labs/rest/orders","errors":{"quantity":["Ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100"]},"requestId":"7f86d013-cb61-4991-9e0c-c9d36159f721","trace":[{"stage":"FILTER_ENTER","elapsedMs":7.0E-4},{"stage":"HANDLER_SELECTED","elapsedMs":0.1804},{"stage":"VALIDATION_REJECTED","elapsedMs":1.0348}]}
+```
+
+**Malformed body · HTTP 400 · application/problem+json**
+
+Request
+
+```text
+{"productId":1,"quantity":
+```
+
+Response
+
+```json
+{"type":"about:blank","title":"Invalid request body","status":400,"detail":"N\u1ED9i dung JSON kh\u00F4ng h\u1EE3p l\u1EC7","instance":"/api/v1/labs/rest/orders","requestId":"4d75f67b-0f44-4aad-a17d-c28c7023d9b5","trace":[{"stage":"FILTER_ENTER","elapsedMs":0.9648},{"stage":"HANDLER_SELECTED","elapsedMs":9.632},{"stage":"BODY_PARSE_REJECTED","elapsedMs":75.8333}]}
+```
+
+All events in the trace are directly observed. `elapsedMs` is cumulative since this request's trace filter started. MVC selects the handler before argument processing, so rejected bodies can have `HANDLER_SELECTED` even though neither the controller body nor the service ran. UI annotations about Tomcat, dispatch, or response serialization are explanations and should have no observed timing or success indicator.
+
+Use live JPA results during Phase 5. The Phase 3 evidence above is retained. Measured latency varies with runtime conditions, and SELECT counts are observations at Hibernate's ORM boundary. Browser integration and deployment remain pending.
