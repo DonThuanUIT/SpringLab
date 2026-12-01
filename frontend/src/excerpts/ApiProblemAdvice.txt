@@ -1,0 +1,11 @@
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        RequestTrace.selected(request).ifPresent(trace -> trace.add(RequestTrace.Stage.VALIDATION_REJECTED));
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Dữ liệu không hợp lệ");
+        problem.setTitle("Validation failed");
+        problem.setProperty("errors", exception.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.groupingBy(FieldError::getField,
+                        Collectors.mapping(FieldError::getDefaultMessage, Collectors.toList()))));
+        return handleExceptionInternal(exception, problem, headers, status, request);
+    }

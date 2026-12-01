@@ -66,3 +66,9 @@ Store the trace on the servlet request. The demo filter starts a monotonic clock
 `HANDLER_SELECTED` records MVC interceptor entry before argument binding. `VALIDATION_REJECTED` records the observed Bean Validation exception. `BODY_PARSE_REJECTED` records Spring's message-read exception for unreadable or missing bodies, including rejected JSON scalar conversions. Controller and service entry record events inside their method bodies. Serialize a snapshot of the recorded events. Each `elapsedMs` measures from the trace filter's start to that event. The trace ends before response serialization and does not describe inferred servlet or database milestones.
 
 Request Journey echoes accepted values in memory. The demo mapper accepts actual JSON integers for numeric fields and actual JSON strings for names. [Spring MVC interceptor API](https://docs.spring.io/spring-framework/docs/6.2.19/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html)
+
+## D12 · Frontend evidence and navigation
+
+Use one shared fetch helper that retains the observed HTTP status, headers and raw body. Each page owns its experiment state and aborts its browser request on unmount. A client abort does not undo a transaction that the backend already accepted. Clear an earlier transaction result as soon as a new action starts. If a mutation fails, require a fresh snapshot or reset before another run.
+
+The real catalog controls experiment links. Direct React routes remain available to explain the lab and show connection errors when the backend is unreachable. The Vite proxy remains the local path to the backend. Checked-in excerpts are imported as text and verified against their labeled Java methods.

@@ -1,6 +1,6 @@
 # SpringLab implementation status
 
-2026-12-01 · **Phases 0–4 complete. Request Journey backend ready for review.**
+2026-12-01 · **Phases 0–5 complete. Local P0 frontend ready for review.**
 
 ## Milestones
 
@@ -11,10 +11,10 @@
 - [x] Implement and verify the Transaction Disaster backend (AC04–AC07).
 - [x] Implement and verify the JPA Performance Race backend (AC08–AC09).
 - [x] Implement and verify the Request Journey backend (AC01–AC03).
-- [ ] Integrate Dashboard and the three lab UIs (AC00, AC10).
+- [x] Integrate Dashboard and the three lab UIs (AC00, AC10).
 - [ ] Run P0 builds, live browser smoke, restart and exposure checks (AC11, AC12, AC15). Update README with verified commands and rehearse the five-minute demo.
 
-P1 (Bean Explorer, Security Arena, enhanced health) and P2 (AI Backend Doctor) are deferred. The overview health UI and local infrastructure are running foundations. Full P0 acceptance remains open.
+P1 (Bean Explorer, Security Arena, enhanced health) and P2 (AI Backend Doctor) are deferred. The three P0 labs are integrated locally. Full P0 delivery rehearsal remains open.
 
 ## Observed environment and commands
 
@@ -186,3 +186,24 @@ Response
 All events in the trace are directly observed. `elapsedMs` is cumulative since this request's trace filter started. MVC selects the handler before argument processing, so rejected bodies can have `HANDLER_SELECTED` even though neither the controller body nor the service ran. UI annotations about Tomcat, dispatch, or response serialization are explanations and should have no observed timing or success indicator.
 
 Use live JPA results during Phase 5. The Phase 3 evidence above is retained. Measured latency varies with runtime conditions, and SELECT counts are observations at Hibernate's ORM boundary. Browser integration and deployment remain pending.
+
+## Phase 5 delivery · 2026-12-01
+
+**Frontend integration verified for AC00 and AC10.** Overview and the three P0 labs use relative URLs through the Vite development proxy. The demo catalog reports M00, M02, M03, and M04 available. Bean Explorer, Security Arena, and AI Backend Doctor remain disabled and labeled **Coming soon**.
+
+### Commands and results
+
+- From `backend/` with Java 21.0.12.1, `.\mvnw.cmd -B -ntp test` exited **0**. All **82 tests** passed, with zero failures, errors, or skipped. The existing catalog assertion now checks P0 availability and still checks that P1/P2 entries are unavailable.
+- From `frontend/`, `npm.cmd run typecheck` and `npm.cmd run build` each exited **0**. The production build generated the static bundle in `frontend/dist/`.
+- Started the real backend using `.\mvnw.cmd -B -ntp spring-boot:run '-Dspring-boot.run.profiles=demo'` and the frontend using `npm.cmd run dev`. Their listeners were `127.0.0.1:8080` and `127.0.0.1:5173`.
+
+### Browser evidence
+
+- **Overview and availability.** With Spring Boot stopped, the dashboard showed **Không kết nối được**, reported a catalog error and offered retry. A direct Request Journey submission surfaced the proxy's non-JSON error and showed no trace. After starting Spring Boot, **Kiểm tra lại** recovered real **Backend UP** and all three P0 experiment links. The three future labs remained **Coming soon**.
+- **Request Journey.** Valid input returned HTTP 200 with filter, handler, controller, and service events in order. Negative quantity returned HTTP 400 with a `quantity` error. Blank name returned HTTP 400 with a `customerName` error. Both validation failures stopped at `VALIDATION_REJECTED`. Malformed JSON returned HTTP 400 and stopped at `BODY_PARSE_REJECTED`. Raw HTTP bodies and request IDs appeared in the UI.
+- **Transaction Disaster.** Independent fault produced `PARTIAL_COMMIT` and total 1,500,000 VND. Atomic fault produced `ROLLED_BACK` and total 2,000,000 VND. A successful atomic transfer produced `COMMITTED`, A 500,000 and B 1,500,000 VND. Exhausting A returned HTTP 409 with an insufficient funds message and removed the prior verified balances from the panel. Reset restored A and B to 1,000,000 VND each.
+- **JPA Performance Race.** The browser showed 100 departments, 10 employees per department, and 1,000 employees. At sizes 10, 50, and 100 it displayed 11, 51, and 101 naive SELECTs respectively, and one optimized SELECT each time. All canonical DTO comparisons matched. The browser showed the pending measurement state, and the optimized SQL panel expanded to show the actual LEFT JOIN statement. Phase 3 measurements remain above.
+- **Routing and responsiveness.** Opened Overview and each lab directly at 390 × 844, 768 × 1024, 1280 × 720, and 1440 × 900. Refreshed each lab directly at 1280 × 720 and verified the route returned. The page had no horizontal overflow at any tested size. At 390 × 844 the expanded SQL panel had 1,355 px of content in its 306 px scroll area and the page stayed at 375 px excluding the scrollbar. Opened the mobile menu with the keyboard and verified it closed after navigation.
+- **Source and screenshots.** Verified all six checked-in snippets are exact substrings of the corresponding Java methods. Opened source tabs in each lab through the browser. Captured the 1440 × 900 dashboard and the 390 × 844 JPA result in the browser. The browser provided inline captures.
+
+Phase 5 finished at the local integration boundary. Full delivery rehearsal, public hosting and hosted session isolation remain outside this phase.

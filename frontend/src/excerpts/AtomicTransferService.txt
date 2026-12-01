@@ -1,0 +1,14 @@
+    @Transactional
+    public void transfer(SandboxScope sandbox, long amount, boolean failAfterDebit, List<TransactionResult.Stage> events) {
+        accounts.debitAccount(sandbox).changeBalance(-amount);
+        accounts.flush();
+        events.add(DEBIT_FLUSHED);
+        if (failAfterDebit) {
+            events.add(INJECTED_FAILURE);
+            // Let the unchecked exception cross the proxy so Spring rolls back the flushed debit.
+            throw new InjectedLabFailure();
+        }
+        accounts.creditAccount(sandbox).changeBalance(amount);
+        accounts.flush();
+        events.add(CREDIT_FLUSHED);
+    }

@@ -1,0 +1,7 @@
+    @PostMapping(path = "/orders", consumes = MediaType.APPLICATION_JSON_VALUE)
+    OrderResponse accept(@RequestAttribute(RequestIdFilter.HEADER) String requestId,
+                         @RequestAttribute(RequestTrace.ATTRIBUTE) RequestTrace trace,
+                         @Valid @RequestBody OrderRequest request) {
+        trace.add(CONTROLLER_ENTER);
+        return orders.accept(requestId, request, trace);
+    }

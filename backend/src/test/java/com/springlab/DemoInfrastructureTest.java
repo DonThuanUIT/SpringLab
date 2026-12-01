@@ -56,7 +56,8 @@ class DemoInfrastructureTest {
         assertThat(labs.get(0).path("id").asText()).isEqualTo("M00");
         assertThat(labs.get(0).path("available").asBoolean()).isTrue();
         for (int i = 1; i < labs.size(); i++) {
-            assertThat(labs.get(i).path("available").asBoolean()).isFalse();
+            assertThat(labs.get(i).path("available").asBoolean())
+                    .isEqualTo("P0".equals(labs.get(i).path("priority").asText()));
         }
     }
 

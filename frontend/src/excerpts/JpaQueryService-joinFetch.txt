@@ -1,0 +1,11 @@
+    @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
+    public List<DepartmentData> joinFetch(int departmentCount) {
+        return entityManager.createQuery("""
+                select distinct d from Department d left join fetch d.employees
+                where d.id <= :n order by d.id
+                """, Department.class)
+                .setParameter("n", (long) departmentCount)
+                .getResultList().stream()
+                .map(JpaQueryService::toData)
+                .toList();
+    }

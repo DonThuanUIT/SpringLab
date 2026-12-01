@@ -1,0 +1,6 @@
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void debit(SandboxScope sandbox, long amount, List<TransactionResult.Stage> events) {
+        accounts.debitAccount(sandbox).changeBalance(-amount);
+        accounts.flush();
+        events.add(DEBIT_FLUSHED);
+    }
