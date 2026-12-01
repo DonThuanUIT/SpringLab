@@ -1,6 +1,6 @@
 # SpringLab implementation status
 
-2026-12-01 · **Phases 0–5 complete. Local P0 frontend ready for review.**
+2026-12-01 · **Phases 0–5 complete. Phase 6 remains open for the network-disconnected rehearsal.**
 
 ## Milestones
 
@@ -12,7 +12,8 @@
 - [x] Implement and verify the JPA Performance Race backend (AC08–AC09).
 - [x] Implement and verify the Request Journey backend (AC01–AC03).
 - [x] Integrate Dashboard and the three lab UIs (AC00, AC10).
-- [ ] Run P0 builds, live browser smoke, restart and exposure checks (AC11, AC12, AC15). Update README with verified commands and rehearse the five-minute demo.
+- [x] Verify clean builds, live browser integration and loopback exposure (AC11, AC15). Update README with verified commands and rehearse the three core experiments.
+- [ ] Finish the network-disconnected rehearsal for AC12. Restart and cached-dependency startup passed.
 
 P1 (Bean Explorer, Security Arena, enhanced health) and P2 (AI Backend Doctor) are deferred. The three P0 labs are integrated locally. Full P0 delivery rehearsal remains open.
 
@@ -207,3 +208,45 @@ Use live JPA results during Phase 5. The Phase 3 evidence above is retained. Mea
 - **Source and screenshots.** Verified all six checked-in snippets are exact substrings of the corresponding Java methods. Opened source tabs in each lab through the browser. Captured the 1440 × 900 dashboard and the 390 × 844 JPA result in the browser. The browser provided inline captures.
 
 Phase 5 finished at the local integration boundary. Full delivery rehearsal, public hosting and hosted session isolation remain outside this phase.
+
+## Phase 6 verification · 2026-12-01
+
+**13 of 14 P0 criteria verified. Phase 6 remains open.** AC12 restart and cached startup passed. A rehearsal with the machine disconnected from the network remains unverified. The available WSL environment listed only Docker Desktop and its daemon was unavailable. The host network stayed connected during verification. The two-terminal workflow is documented and the optional launcher scripts are deferred.
+
+### P0 acceptance matrix
+
+- **AC00 · Pass.** The same browser showed the backend unavailable when stopped and returned to **Backend UP** with the actual catalog after retry.
+- **AC01 · Pass.** Valid REST returned HTTP 200 with filter, handler, controller and service events in order.
+- **AC02 · Pass.** Negative quantity and blank name returned HTTP 400 and field errors. The trace ended at validation rejection.
+- **AC03 · Pass.** Malformed JSON returned HTTP 400, an observed parse rejection and no stack trace or parser details.
+- **AC04 · Pass.** Reset seeded 1,000,000 VND each. Independent failure produced A 500,000 and B 1,000,000 VND with `PARTIAL_COMMIT`.
+- **AC05 · Pass.** Atomic failure produced `ROLLED_BACK` with fresh A and B balances of 1,000,000 VND each.
+- **AC06 · Pass.** The suite verified both successful modes at A 500,000 and B 1,500,000 VND. The live browser ran a successful atomic transfer and a fresh GET confirmed the committed amounts.
+- **AC07 · Pass.** The transaction suite verified HTTP 409 with unchanged balances for insufficient funds, and rejection of competing reset, run and snapshot requests during a held debit.
+- **AC08 · Pass.** The browser and suite returned equal DTOs and 11, 51 and 101 naive SELECTs versus one optimized SELECT for 10, 50 and 100 departments.
+- **AC09 · Pass.** Repeated, overlapping and failed-capture integration cases passed. After backend restart, the browser reproduced the same counts.
+- **AC10 · Pass.** The browser displayed real status, trace, DB balances and captured SQL. Re-running JPA while the backend was stopped replaced the previous chart with an error.
+- **AC11 · Pass.** Clean test/package, lockfile installation, frontend type-check and build passed. All three experiments ran in a real browser against the packaged backend.
+- **AC12 · Open.** Restart restored the seed, documented startup commands worked, and the browser recovered after retry. The cached-dependency rehearsal passed. The network-disconnected rehearsal is still open.
+- **AC15 · Pass.** Both application listeners were on 127.0.0.1. Actuator health gave only status. Actuator discovery, sensitive endpoints and the H2 console returned HTTP 404. A default-profile JAR exposed health and none of the lab endpoints.
+
+### Build commands and output
+
+- Backend used `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1` and that JDK first on PATH. `java.exe -version`, `javac.exe -version`, and `.\mvnw.cmd -v` succeeded and reported Java 21.0.12.1 and Maven 3.9.16.
+- `.\mvnw.cmd -o -B -ntp clean verify` exited **0**. All **82 tests** passed with zero failures, errors or skips. The Spring Boot repackager produced `backend/target/springlab-0.1.0.jar` (58,297,594 bytes), with `JarLauncher` and `SpringLabApplication` in its manifest. The packaged demo started with Java 21 using `java.exe -jar target/springlab-0.1.0.jar --spring.profiles.active=demo`.
+- With Node 24.21.0 and npm 11.19.0, `npm.cmd ci --strict-peer-deps`, `npm.cmd run typecheck` and `npm.cmd run build` each exited **0**. Vite produced `frontend/dist/index.html`, `frontend/dist/assets/index--jAqu_9X.css` and `frontend/dist/assets/index-udVOGNpJ.js`. The build verifies the static bundle. Production API routing remains unverified.
+- `.\mvnw.cmd -o -B -ntp dependency:list -DincludeScope=runtime -DoutputFile=target/phase6-runtime-deps.txt` exited **0**. `npm.cmd audit --json` exited **0** with zero reported vulnerabilities.
+- After shutdown, restarted the backend with `.\mvnw.cmd -o -B -ntp spring-boot:run '-Dspring-boot.run.profiles=demo'`. Vite was already running from installed packages with `npm_config_offline=true` using `npm.cmd run dev`. These foreground commands reached readiness. Their Windows sessions returned 1 after the intentional Ctrl+C shutdown and batch confirmation.
+
+### Restart, browser and exposure evidence
+
+- The packaged backend ran as PID 15112. Before shutdown, a direct GET confirmed A 500,000 VND and B 1,500,000 VND after commit. The restarted backend ran as PID 24124. Before any reset, the browser read both accounts at 1,000,000 VND and total 2,000,000 VND. The seeded JPA dataset was 100 departments and 1,000 employees with 10 employees per department. All three core experiments ran after the cached restart.
+- Opened the dashboard and every lab at 390 × 844, 768 × 1024, 1280 × 720 and 1440 × 900. Verified headings and actual controls, direct navigation, refresh on the three labs, mobile keyboard menu, and no page-wide horizontal overflow. The browser produced inline captures of the 1440 × 900 overview and 390 × 844 REST result. Standalone screenshot files were unavailable. Inspected the bundle for external font/CDN references and observed only local document asset URLs during rehearsal.
+- `netstat -ano -p tcp` showed 127.0.0.1:8080 and 127.0.0.1:5173. Direct and proxied health both returned HTTP 200 with `{"status":"UP"}`. Discovery, env, beans, configprops, metrics, mappings, info, loggers and H2 console returned 404. The temporary packaged JAR on loopback port 8081 used the default profile and returned 404 for the catalog and all six current lab endpoints.
+- A targeted search of tracked files found no common token signatures, private key files or email addresses. The assignment matches were Maven Wrapper environment-variable plumbing. This was a repository content check for common indicators.
+
+### Security and deployment blockers
+
+- The OSV batch query covered 72 packaged Maven runtime coordinates and returned 21 package/advisory matches. OSV metadata labeled 7 critical, 6 high and 8 moderate. Matches involved Tomcat 10.1.55, Spring Web MVC 6.2.19, Jackson core/databind 2.21.4 and Log4j API 2.24.3. These are dependency-version matches. Applicability to SpringLab configuration remains a public-release review item. The local raw reports are `backend/target/phase6-osv-matches.json` and `backend/target/phase6-osv-details.json`. [OSV query API](https://google.github.io/osv.dev/post-v1-querybatch/) · [Apache Tomcat security advisories](https://tomcat.apache.org/security-10.html)
+- Spring Boot 3.5.16 was the final OSS release of 3.5.x. Public deployment requires an approved supported baseline and review of the relevant advisories. The pinned Phase 6 stack continues to be used for the loopback demo. [Spring Boot support announcement](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/)
+- Public hosting still requires approval, hosted session isolation, Vibe Host capability and resource confirmation, and validation of production ingress, API routing and public safeguards. [Seminar deployment proposal](docs/06-seminar-deployment.md)

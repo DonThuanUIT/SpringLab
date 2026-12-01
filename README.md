@@ -1,30 +1,87 @@
-# SpringLab — Specification Pack v1.0
+# SpringLab
 
-Ngày chốt: 2026-12-01. Trạng thái: đặc tả đề xuất, chưa có implementation hay kết quả test.
+SpringLab là phòng thí nghiệm Spring Boot cho sinh viên, giảng viên và lập trình viên. Mỗi bài chạy với backend thật và hiển thị bằng chứng từ lần chạy đó. Người xem có thể thử input khác nhau, quan sát kết quả và giải thích cơ chế phía sau. Dữ liệu demo là dữ liệu giả. SpringLab không yêu cầu tài khoản hay đăng nhập.
 
-SpringLab là playground giáo dục dùng chính Spring Boot để minh họa cơ chế backend bằng thí nghiệm thực. Mục tiêu: demo local trong một đêm, không phải ứng dụng production.
+- **Request Journey** gửi JSON thô và hiển thị HTTP status, validation errors, request ID và trace thực tế.
+- **Transaction Disaster** dùng H2 để so sánh hai commit độc lập với một transaction chung có rollback.
+- **JPA Performance Race** so sánh lazy loading và LEFT JOIN FETCH trên cùng dữ liệu, kèm số SELECT, SQL và thời gian đo được.
 
-## Đọc theo thứ tự
-1. `AGENTS.md` — quy tắc bắt buộc cho AI coding agent.
-2. `docs/01-product.md` — PRD, scope và user stories.
-3. `docs/02-architecture.md` — kiến trúc, database và môi trường.
-4. `docs/03-labs-and-api.md` — hành vi, API contract, thuật toán thí nghiệm.
-5. `docs/04-ui-ux.md` — wireframe và trạng thái giao diện.
-6. `docs/05-acceptance-and-delivery.md` — nghiệm thu, kiểm thử, kế hoạch và demo script.
+## Kiến trúc
 
-## Sử dụng
-Giải nén toàn bộ vào root repository trống. Mở repository bằng coding agent có terminal, gửi prompt trong `AGENTS.md` (mục Kickoff). Không yêu cầu agent thực hiện P1/P2 trước khi P0 qua test. Giữ các file đặc tả trong repository; thay đổi scope phải được ghi lại.
+Trình duyệt chạy React 19, TypeScript và Tailwind CSS qua Vite 8 tại [127.0.0.1:5173](http://127.0.0.1:5173/). Vite forward các đường dẫn tương đối `/api` và `/actuator/health` đến Spring Boot 3.5.16 tại [127.0.0.1:8080](http://127.0.0.1:8080/). Backend dùng Spring MVC, Bean Validation, Spring Data JPA, Hibernate, Actuator và H2 in-memory. Maven Wrapper dùng Maven 3.9.16.
 
-## Quyết định đã chốt để giảm rủi ro
-- P0: Dashboard, REST/Validation, Transaction, N+1. P1: Bean Explorer, Security, health nâng cao. P2: Spring AI.
-- Java 21, Spring Boot 3.5.x (chọn bản vá ổn định có thể resolve, pin chính xác trong pom), React/Vite/TypeScript/Tailwind, H2 in-memory. Chọn Boot 3.5 để khớp seminar 3.x, không phải vì mới nhất.
-- Localhost, một người vận hành, dữ liệu giả, không deploy public. Không có AI key vẫn chạy đầy đủ P0/P1.
-- Giao diện tiếng Việt giữ thuật ngữ tiếng Anh. Các ví dụ JSON và wireframe là contract/expected result, không phải dữ liệu đo được.
+## Chuẩn bị trên Windows
 
-## Tài liệu kỹ thuật tham khảo
-- Spring Boot 3.5 system requirements: https://docs.spring.io/spring-boot/3.5/system-requirements.html
-- Spring Framework 6.2 transaction: https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html
-- Spring Boot 3.5 Actuator: https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html
-- Hibernate StatementInspector: https://docs.hibernate.org/orm/6.4/javadocs/org/hibernate/resource/jdbc/spi/StatementInspector.html
+Cần JDK 21, Node.js 24 LTS, npm và trình duyệt hiện đại. Môi trường kiểm thử dùng Oracle JDK 21.0.12.1, Node 24.21.0 và npm 11.19.0. Dùng hai PowerShell terminal bắt đầu ở thư mục repository. Điều chỉnh đường dẫn JDK bên dưới theo máy của bạn. Lần đầu cần kết nối mạng để nạp Maven Wrapper và dependencies.
 
-Các nguồn trên dùng để kiểm tra quyết định kỹ thuật; agent phải xác minh phiên bản dependency thực tế trước khi build. Nội dung nghiệp vụ là thiết kế mới dựa trên chủ đề seminar và trao đổi, không phải yêu cầu nguyên văn từ tài liệu seminar.
+Terminal backend, build và kiểm thử từ đầu:
+
+```powershell
+Set-Location backend
+$env:JAVA_HOME = 'C:/Program Files/Java/jdk-21.0.12.1'
+$env:Path = "$env:JAVA_HOME/bin;$env:Path"
+& "$env:JAVA_HOME/bin/java.exe" -version
+.\mvnw.cmd -B -ntp clean verify
+```
+
+Terminal frontend, cài từ lockfile và kiểm tra bundle:
+
+```powershell
+Set-Location frontend
+npm.cmd ci --strict-peer-deps
+npm.cmd run typecheck
+npm.cmd run build
+```
+
+Kết quả build là `backend/target/springlab-0.1.0.jar` và `frontend/dist/`. JAR khởi chạy backend. Bundle frontend là tệp tĩnh. Khi phục vụ bundle ngoài Vite dev server, cần thiết lập riêng production routing cho SPA, API và health.
+
+## Chạy và dừng demo local
+
+Sau bước chuẩn bị, khởi động backend trong terminal đang ở `backend/`:
+
+```powershell
+& "$env:JAVA_HOME/bin/java.exe" -jar target/springlab-0.1.0.jar --spring.profiles.active=demo
+```
+
+Khởi động frontend trong terminal đang ở `frontend/`:
+
+```powershell
+npm.cmd run dev
+```
+
+Mở [SpringLab](http://127.0.0.1:5173/) và chờ **Backend UP**. Có thể kiểm tra [health trực tiếp](http://127.0.0.1:8080/actuator/health) hoặc [health qua Vite](http://127.0.0.1:5173/actuator/health). Nếu một cổng đang bận, dừng dịch vụ bạn đang chạy trên cổng đó trước khi khởi động lại. Để dừng SpringLab, nhấn `Ctrl+C` trong từng terminal và xác nhận `Y` nếu PowerShell hỏi về batch job.
+
+Để kiểm thử riêng backend sau khi cài dependencies, chạy `.\mvnw.cmd -B -ntp test` trong `backend/`. Để xây dựng lại frontend, chạy `npm.cmd run build` trong `frontend/`.
+
+## Chạy bằng dependencies đã cài
+
+Giữ JAR đã build và `frontend/node_modules` trên laptop. Chạy JAR như trên để khởi động backend mà không gọi Maven. Nếu muốn khởi động từ mã nguồn đã có cache, dùng terminal backend với JDK 21 đã thiết lập:
+
+```powershell
+.\mvnw.cmd -o -B -ntp spring-boot:run '-Dspring-boot.run.profiles=demo'
+```
+
+Trong terminal frontend dùng các gói đã cài:
+
+```powershell
+$env:npm_config_offline = 'true'
+npm.cmd run dev
+```
+
+Đã chạy cả ba bài với quy trình dùng cache. Lượt diễn tập khi máy thực sự ngắt kết nối mạng còn mở. Hãy giữ nguyên các gói đã cài trước buổi seminar. UI dùng font hệ thống và tài nguyên local.
+
+## Kịch bản seminar trong năm phút
+
+1. **0:00–0:30 · Tổng quan.** Chỉ vào trạng thái **Backend UP** và giải thích đây là dữ liệu thật từ backend local.
+2. **0:30–1:15 · Request Journey.** Gửi mẫu hợp lệ, sau đó gửi số lượng âm. Chỉ ra HTTP 400 và trace kết thúc ở `VALIDATION_REJECTED` trước khi controller chạy.
+3. **1:15–2:45 · Transaction Disaster.** Đặt lại số dư, chọn commit độc lập và gây lỗi sau debit. Quan sát `PARTIAL_COMMIT` và tổng 1.500.000 VND. Đặt lại số dư, chọn transaction chung và gây cùng lỗi. Quan sát `ROLLED_BACK` và tổng 2.000.000 VND.
+4. **2:45–4:15 · JPA Performance Race.** So sánh 10 rồi 100 phòng ban, mở SQL thu được và chỉ vào số SELECT và DTO equality. Các phép đo SELECT được ghi nhận tại ORM boundary. Thời gian thay đổi theo lần chạy.
+5. **4:15–5:00 · Kết luận.** Tóm tắt vai trò của validation, transaction boundary và fetch strategy. Giữ terminal mở để có thể đối chiếu request ID khi cần.
+
+## Giới hạn và trạng thái
+
+`LOCAL_DEMO` là sandbox giao dịch chia sẻ trong một JVM trên laptop. Nhấn **Đặt lại số dư** để khôi phục tài khoản trước một lần demo. Khởi động lại backend tạo mới H2 và khôi phục toàn bộ dữ liệu seed. Bean Explorer, Security Arena và AI Backend Doctor vẫn ở trạng thái **Coming soon**.
+
+Bản hiện tại phục vụ trên loopback. Public hosting chưa được phê duyệt. Trước khi mở public cần xử lý các cảnh báo dependency, xác minh một phiên bản Spring Boot được hỗ trợ, kiểm tra production routing và hoàn tất cô lập sandbox cho các phiên ẩn danh. [Thông báo hỗ trợ Spring Boot 3.5.16](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/) · [Đề xuất triển khai seminar](docs/06-seminar-deployment.md)
+
+Xem [bằng chứng triển khai](IMPLEMENTATION_STATUS.md) và [tiêu chí nghiệm thu](docs/05-acceptance-and-delivery.md).
