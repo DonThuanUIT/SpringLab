@@ -18,6 +18,10 @@ class DemoJsonConfiguration {
             builder.featuresToEnable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS,
                     DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
             builder.postConfigurer(mapper -> {
+                mapper.coercionConfigFor(LogicalType.Integer)
+                        .setCoercion(CoercionInputShape.String, CoercionAction.Fail)
+                        .setCoercion(CoercionInputShape.EmptyString, CoercionAction.Fail)
+                        .setCoercion(CoercionInputShape.Float, CoercionAction.Fail);
                 var booleans = mapper.coercionConfigFor(LogicalType.Boolean);
                 booleans.setCoercion(CoercionInputShape.String, CoercionAction.Fail)
                         .setCoercion(CoercionInputShape.EmptyString, CoercionAction.Fail)

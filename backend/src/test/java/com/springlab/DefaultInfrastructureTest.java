@@ -34,6 +34,11 @@ class DefaultInfrastructureTest {
                 Map.of("mode", "ATOMIC", "failAfterDebit", false), String.class).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
 
+        assertThat(http.getForEntity("/api/v1/labs/jpa/dataset", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(http.postForEntity("/api/v1/labs/jpa/compare", Map.of("departmentCount", 10), String.class).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+
         assertThat(jdbc.queryForObject("""
                 select count(*) from information_schema.tables
                 where table_schema = 'PUBLIC' and table_name in ('LAB_ACCOUNT', 'LAB_DEPARTMENT', 'LAB_EMPLOYEE')

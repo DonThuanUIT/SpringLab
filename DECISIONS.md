@@ -50,3 +50,11 @@ Expected injected failures are experiment outcomes. The orchestrator catches onl
 ## D08 · Seminar hosting is a separate decision
 
 Evaluate the wizard's native two-service option first. Establish Java 21 and Maven support, quotas, private ingress, same-origin routing and resource measurements before choosing hosted settings. Retain the local loopback profile and use it for the offline demo. A hosted profile, combined JAR, and container remain design options in [docs/06-seminar-deployment.md](docs/06-seminar-deployment.md). Hosted sessions, access controls and deployment require later verification.
+
+## D09 · Anonymous educational playground
+
+Visitors open SpringLab and run experiments directly. The product has no enrollment, personal registration, personal login, user profiles, password management, or persistent personal data. A future public rollout uses anonymous, server-managed sessions and isolated sandboxes for temporary experiment state. Security Arena identities are experimental credentials for that lab only. Keep `LOCAL_DEMO` for local operation. Full hosted isolation remains a deployment prerequisite. See the [seminar deployment proposal](docs/06-seminar-deployment.md#anonymous-access-and-visitor-data).
+
+## D10 · JPA measurement and validation
+
+Both strategies use separate read-only `REQUIRES_NEW` calls. The comparison checks all ordered department and employee IDs and names. Dataset metadata comes from grouped H2 counts. The SQL inspector records Hibernate SELECTs inside each measured call, keeps at most 120 statements and 2,000 characters per stored statement, and clears the thread-local capture in `finally`. The uncapped SELECT count and elapsed milliseconds describe one local execution at the ORM boundary. The elapsed measurement includes the proxy transaction and DTO mapping. Accept only JSON integers 10, 50, and 100. The catalog remains **Coming soon** until the JPA UI is integrated.

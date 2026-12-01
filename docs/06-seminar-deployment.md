@@ -1,8 +1,8 @@
 # SpringLab seminar deployment proposal
 
-2026-12-01 · Phase 2 review
+2026-12-01 · Phase 3 review
 
-The preferred hosting candidate is Vibe Host's native two-service flow. The verified loopback setup remains the offline seminar fallback. Phase 2 adds a transaction API to that local setup. Hosted packaging, configuration, and public access are proposals for a later review.
+The preferred hosting candidate is Vibe Host's native two-service flow. The verified loopback setup remains the offline seminar fallback. The local setup now includes the transaction and JPA APIs. Hosted packaging, configuration, and public access are proposals for a later review.
 
 ## What is confirmed
 
@@ -34,6 +34,12 @@ A future container could package the combined JAR and pin a Java 21 runtime in o
 ### Local offline fallback
 
 Use two local terminals and the exact commands in [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md#start-both-applications-on-windows). Warm the Maven Wrapper, Maven dependencies, and npm install before the seminar. Start the backend from the warm Maven cache, using Maven `-o` if disconnected, and start Vite from the already installed `node_modules`. Use loopback and the presenter laptop with projection. The local topology and live health path were verified in Phase 1. Rehearse a full offline run before the event. In-memory H2 resets on a JVM restart.
+
+## Anonymous access and visitor data
+
+SpringLab is an interactive educational playground. Visitors open the site and run experiments directly, without enrollment or an account. The product excludes personal registration, personal login, user profiles, password management, and persistent personal data.
+
+A future public rollout requires anonymous, server-managed sessions and isolated sandboxes before mutable experiments are exposed. A session exists to scope temporary experiment state. It carries an opaque ID and expires along with its sandbox data. Security Arena identities, if that lab is added later, are fictional credentials for the security exercise only. They grant no site-level account or access to another visitor's sandbox. The local demo keeps using `LOCAL_DEMO`.
 
 ## Evolving the local sandbox to seminar sessions
 

@@ -1,6 +1,6 @@
 # SpringLab implementation status
 
-2026-12-01 · **Phases 0, 1, and 2 complete. Transaction backend ready for review.**
+2026-12-01 · **Phases 0–3 complete. JPA backend ready for review.**
 
 ## Milestones
 
@@ -9,7 +9,7 @@
 - [x] Check candidate dependency metadata and record assumptions, risks, and acceptance mapping in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [DECISIONS.md](DECISIONS.md).
 - [x] Scaffold Maven Wrapper and frontend lockfile. Resolve dependencies, start both services, verify health and seed.
 - [x] Implement and verify the Transaction Disaster backend (AC04–AC07).
-- [ ] Implement and verify JPA Performance Race (AC08–AC09).
+- [x] Implement and verify the JPA Performance Race backend (AC08–AC09).
 - [ ] Implement and verify Request Journey (AC01–AC03).
 - [ ] Integrate Dashboard and the three lab UIs (AC00, AC10).
 - [ ] Run P0 builds, live browser smoke, restart and exposure checks (AC11, AC12, AC15). Update README with verified commands and rehearse the five-minute demo.
@@ -97,3 +97,29 @@ Ran from `backend/` with `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1` and the
 ### Scope and open checks
 
 The controller selects one server-owned `LOCAL_DEMO` scope. Account access and lock selection both use it. Browser integration, actual server-managed sessions, and hosting behavior remain open. The [seminar deployment proposal](docs/06-seminar-deployment.md) records the native Vibe Host option and its verification prerequisites. The Phase 2 work uses the existing local profile and dependencies.
+
+## Phase 3 delivery · 2026-12-01
+
+**JPA Performance Race backend verified against AC08–AC09.** The demo profile serves `GET /api/v1/labs/jpa/dataset` and `POST /api/v1/labs/jpa/compare`. H2 reported 100 departments, 10 employees per department, and 1,000 employees total. The shared dataset remains read-only during experiments.
+
+### Observed results
+
+The final focused suite measured these local invocations. Complete canonical DTOs matched for all three sizes.
+
+- **10 departments, 100 employees.** Naive 11 SELECTs in 335.595 ms. LEFT JOIN FETCH 1 SELECT in 29.233 ms.
+- **50 departments, 500 employees.** Naive 51 SELECTs in 26.285 ms. LEFT JOIN FETCH 1 SELECT in 8.246 ms.
+- **100 departments, 1,000 employees.** Naive 101 SELECTs in 30.937 ms. LEFT JOIN FETCH 1 SELECT in 6.533 ms.
+
+The full suite reproduced the counts and content equality. Elapsed times measure the local proxied service calls, including transaction and DTO mapping. Timings vary with warm-up and other runtime conditions. SELECT counts come from Hibernate StatementInspector and do not represent physical database network round trips.
+
+### Commands and evidence
+
+Ran from `backend/` with `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1`.
+
+- `.\mvnw.cmd -B -ntp '-Dtest=JpaRaceIntegrationTest,SqlCaptureTest' test` exited **0**. **21 tests**, including 19 integration cases and two sample-bound cases. Zero failures, errors, or skips.
+- `.\mvnw.cmd -B -ntp test` exited **0**. **44 tests**, including all 18 Transaction Disaster tests and all five infrastructure checks. Zero failures, errors, or skips. AC04–AC07 remain verified.
+- The integration suite verified distinct active read-only persistence contexts, repeated runs, overlapping HTTP comparisons, cleanup after a failure on the same thread, invalid sizes and invalid JSON scalar types, and full field-by-field equality. Changing one employee name in a test while retaining row counts produced `sameResult=false`. Bounds tests exercised counts beyond 120 and SQL text beyond 2,000 characters while preserving the original statement.
+
+### Scope and open checks
+
+JPA remains **Coming soon** until the frontend route is integrated. REST Journey, browser verification for the JPA lab, and deployment remain pending. The [seminar deployment proposal](docs/06-seminar-deployment.md#anonymous-access-and-visitor-data) and D09 record direct anonymous access and temporary hosted sandbox sessions as a future rollout prerequisite. The transaction `LOCAL_DEMO` implementation continues to serve the local demo.

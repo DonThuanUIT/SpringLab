@@ -40,10 +40,9 @@ class DemoInfrastructureTest {
     }
 
     @Test
-    void exposesOnlyHealthManagementEndpointAndKeepsLabsUnavailable() {
+    void exposesOnlyHealthManagementEndpointAndKeepsPendingCatalogEntriesUnavailable() {
         for (String path : List.of("/actuator", "/actuator/env", "/actuator/beans",
-                "/actuator/configprops", "/actuator/metrics", "/h2-console/",
-                "/api/v1/labs/jpa/dataset")) {
+                "/actuator/configprops", "/actuator/metrics", "/h2-console/")) {
             ResponseEntity<String> response = http.getForEntity(path, String.class);
             assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.NOT_FOUND);
             assertThat(response.getHeaders().getFirst("X-Request-Id")).as(path).isNotBlank();

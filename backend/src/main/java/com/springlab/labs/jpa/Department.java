@@ -29,4 +29,16 @@ public class Department {
         this.id = id;
         this.name = name;
     }
+
+    long id() {
+        return id;
+    }
+
+    String name() {
+        return name;
+    }
+
+    List<Employee> employees() {
+        return employees;
+    }
 }

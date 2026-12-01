@@ -31,4 +31,12 @@ public class Employee {
         this.name = name;
         this.department = department;
     }
+
+    long id() {
+        return id;
+    }
+
+    String name() {
+        return name;
+    }
 }
