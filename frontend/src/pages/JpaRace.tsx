@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CodeBlock, LabHeader, Meta, Notice, Panel, RequestError, Source } from '../components/LabUi';
+import { LabHeader, Meta, Notice, Panel, RequestError, Source } from '../components/LabUi';
+import { CodeBlock } from '../components/CodeBlock';
 import { jsonPost, useRequest } from '../services/api';
 import naiveCode from '../excerpts/JpaQueryService-naive.txt?raw';
 import joinCode from '../excerpts/JpaQueryService-joinFetch.txt?raw';
@@ -79,12 +80,14 @@ export function JpaRace() {
     {result && <Panel title="SQL Hibernate ghi nhận">
       {strategies.map((item) => <details className="sql-disclosure" key={item.strategy}>
         <summary>{label[item.strategy]} · {item.sqlStatements.length} mẫu{item.sqlTruncated ? ' · Đã cắt bớt' : ' · Không cắt bớt'}</summary>
-        <CodeBlock label="SQL quan sát được" code={item.sqlStatements.join('\n\n') || 'Không có câu SQL trong phản hồi.'} />
+        {item.sqlStatements.length > 0
+          ? <CodeBlock language="sql" label="SQL quan sát được" code={item.sqlStatements.join('\n\n')} />
+          : <p className="muted">Không có câu SQL trong phản hồi.</p>}
       </details>)}
     </Panel>}
     <Source excerpts={[
-      { label: 'JpaQueryService.java · naive', code: naiveCode },
-      { label: 'JpaQueryService.java · joinFetch', code: joinCode },
+      { fileName: 'JpaQueryService.java', method: 'naive', code: naiveCode },
+      { fileName: 'JpaQueryService.java', method: 'joinFetch', code: joinCode },
     ]} />
     <Panel title="Vì sao số SELECT thay đổi?">
       <p>Lazy loading lấy danh sách phòng ban trước, rồi khởi tạo collection nhân viên khi ánh xạ từng DTO. LEFT JOIN FETCH tải collection cùng phòng ban trong truy vấn ban đầu.</p>

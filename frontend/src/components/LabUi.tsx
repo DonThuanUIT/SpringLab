@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { Problem, Reply } from '../services/api';
+import { CodeBlock } from './CodeBlock';
 
 export function LabHeader({ title, section, objective, scenario }: {
   title: string; section: string; objective: string; scenario: string;
@@ -45,29 +46,16 @@ export function RequestError({ reply, children }: { reply: Reply<unknown>; child
   </>;
 }
 
-export function CodeBlock({ label, code, wrap = false }: { label: string; code: string; wrap?: boolean }) {
-  const [copy, setCopy] = useState('');
-  return <div className="code-block">
-    <div className="code-heading"><span>{label}</span>
-      <button className="button small" type="button" onClick={async () => {
-        try { await navigator.clipboard.writeText(code); setCopy('Đã sao chép'); }
-        catch { setCopy('Không thể sao chép'); }
-      }}>Sao chép</button>
-    </div>
-    {copy && <span className="copy-status" role="status">{copy}</span>}
-    <pre tabIndex={0} className={wrap ? 'wrap' : ''}><code>{code}</code></pre>
-  </div>;
-}
-
-export function Source({ excerpts }: { excerpts: { label: string; code: string }[] }) {
+export function Source({ excerpts }: { excerpts: { fileName: string; method: string; code: string }[] }) {
   const [selected, setSelected] = useState(0);
+  const excerpt = excerpts[selected];
   return <Panel title="Mã nguồn đối chiếu">
     {excerpts.length > 1 && <div className="segmented" aria-label="Đoạn mã nguồn">
-      {excerpts.map(({ label }, index) =>
-        <button type="button" key={label} aria-pressed={selected === index}
-          onClick={() => setSelected(index)}>{label.split(' · ').at(-1)}</button>)}
+      {excerpts.map(({ fileName, method }, index) =>
+        <button type="button" key={fileName + method} aria-pressed={selected === index}
+          onClick={() => setSelected(index)}>{method}</button>)}
     </div>}
-    <CodeBlock key={selected} {...excerpts[selected]} />
+    <CodeBlock key={selected} language="java" label={excerpt.method} fileName={excerpt.fileName} code={excerpt.code} lineNumbers />
   </Panel>;
 }
 

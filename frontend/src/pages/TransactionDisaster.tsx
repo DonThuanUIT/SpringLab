@@ -88,8 +88,8 @@ export function TransactionDisaster() {
       <Events events={transfer.events.map((event) => ({ stage: event.stage, detail: event.description }))} />
     </Panel>}
     <Source excerpts={[
-      { label: 'IndependentWriteService.java · debit', code: independentCode },
-      { label: 'AtomicTransferService.java · transfer', code: atomicCode },
+      { fileName: 'IndependentWriteService.java', method: 'debit', code: independentCode },
+      { fileName: 'AtomicTransferService.java', method: 'transfer', code: atomicCode },
     ]} />
     <Panel title="Đọc kết quả">
       <p>Ở chế độ độc lập, debit và credit dùng hai transaction <code>REQUIRES_NEW</code>. Nếu debit đã commit, một lỗi xảy ra trước credit không thể hoàn tác commit đó.</p>

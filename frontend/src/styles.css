@@ -152,11 +152,15 @@ textarea { display: block; width: 100%; min-height: 138px; resize: vertical; mar
 .sql-disclosure { margin: .65rem 0; }
 .sql-disclosure summary { padding: .52rem .65rem; border: 1px solid #415060; border-radius: 7px; font-weight: 650; }
 .sql-disclosure[open] summary { margin-bottom: .5rem; }
-.code-block { min-width: 0; margin-top: .4rem; border: 1px solid #394452; border-radius: 7px; background: #10161e; }
+.code-block { min-width: 0; margin-top: .4rem; border: 1px solid #394452; border-radius: 7px; background: #282c34; }
 .code-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem .5rem; padding: .45rem .58rem; border-bottom: 1px solid #394452; overflow-wrap: anywhere; font-size: .76rem; color: #b8c6d7; }
-.code-block pre { margin: 0; overflow: auto; max-height: 21rem; padding: .7rem; color: #cce8dd; font-size: .81rem; line-height: 1.55; }
+.code-block pre { margin: 0; overflow: auto; max-height: 21rem; padding: .75rem; color: #abb2bf; font-size: .81rem; line-height: 1.6; tab-size: 4; }
 .code-block pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
-.copy-status { margin-left: .6rem; color: #c2eacc; font-size: .8rem; }
+.code-caption, .code-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .55rem; min-width: 0; }
+.code-language { color: #b7e9c5; font: 650 .72rem ui-monospace, Consolas, monospace; }
+.code-line-number { display: inline-block; width: 3ch; margin-right: 1.25ch; border-right: 1px solid #454b56; padding-right: .65ch; text-align: right; color: #a1aaba; user-select: none; }
+.code-line-number::before { content: attr(data-line); }
+.copy-status { color: #c2eacc; font-size: .8rem; }
 
 @media (max-width: 1050px) { .lab-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 880px) {

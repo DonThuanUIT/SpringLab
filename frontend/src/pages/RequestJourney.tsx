@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CodeBlock, Events, LabHeader, Meta, Notice, Panel, RequestError, Source } from '../components/LabUi';
+import { Events, LabHeader, Meta, Notice, Panel, RequestError, Source } from '../components/LabUi';
+import { CodeBlock } from '../components/CodeBlock';
 import { jsonPost, useRequest, type Problem } from '../services/api';
 import controllerCode from '../excerpts/RequestJourneyController.txt?raw';
 import adviceCode from '../excerpts/ApiProblemAdvice.txt?raw';
@@ -17,6 +18,8 @@ const milliseconds = new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 
 export function RequestJourney() {
   const [raw, setRaw] = useState(presets[0].raw);
   const { run, pending, reply } = useRequest<OrderReply>();
+  const mediaType = reply?.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  const responseLanguage = mediaType === 'application/json' || mediaType?.endsWith('+json') ? 'json' : 'text';
   const events = reply?.data?.trace;
   const fieldErrors = reply?.data?.errors;
   const evidence = Array.isArray(events) ? events.map((event) => ({
@@ -58,10 +61,10 @@ export function RequestJourney() {
         </>}
       </Panel>
     </div>
-    {reply?.raw && <Panel title="Nội dung phản hồi"><CodeBlock label="Response body thực tế" code={reply.raw} wrap /></Panel>}
+    {reply?.raw && <Panel title="Nội dung phản hồi"><CodeBlock language={responseLanguage} label="Response body thực tế" code={reply.raw} wrap /></Panel>}
     <Source excerpts={[
-      { label: 'RequestJourneyController.java · accept', code: controllerCode },
-      { label: 'ApiProblemAdvice.java · handleMethodArgumentNotValid', code: adviceCode },
+      { fileName: 'RequestJourneyController.java', method: 'accept', code: controllerCode },
+      { fileName: 'ApiProblemAdvice.java', method: 'handleMethodArgumentNotValid', code: adviceCode },
     ]} />
     <Panel title="Vì sao kết quả khác nhau?">
       <p>MVC chọn handler trước khi đọc và xác thực đối số. Khi body không đọc được hoặc Bean Validation từ chối, Spring chuyển sang xử lý lỗi trước khi vào controller.</p>
