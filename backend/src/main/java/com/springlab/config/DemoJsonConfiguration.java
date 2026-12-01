@@ -13,7 +13,7 @@ import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.type.LogicalType;
 
 @Configuration(proxyBeanMethods = false)
-@Profile("demo")
+@Profile("demo | seminar")
 class DemoJsonConfiguration {
     @Bean
     JsonFactoryBuilderCustomizer boundedDemoJson() {

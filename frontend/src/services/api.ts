@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { LabSession } from './session';
 
 export type Reply<T> = {
   status: number | null;
@@ -21,7 +22,7 @@ export const jsonPost = (raw: string): RequestInit => ({
 async function request<T>(path: string, init: RequestInit, signal: AbortSignal): Promise<Reply<T>> {
   let response: Response;
   try {
-    response = await fetch(path, { ...init, cache: 'no-store', signal });
+    response = await fetch(path, { ...init, cache: 'no-store', credentials: 'same-origin', signal });
   } catch {
     return { status: null, headers: new Headers(), requestId: null, ok: false, data: null, raw: '',
       issue: 'Không kết nối được với backend.' };
@@ -45,6 +46,7 @@ async function request<T>(path: string, init: RequestInit, signal: AbortSignal):
 }
 
 export function useRequest<T>() {
+  const session = useContext(LabSession);
   const active = useRef<AbortController | null>(null);
   const [pending, setPending] = useState(false);
   const [reply, setReply] = useState<Reply<T> | null>(null);
@@ -61,13 +63,24 @@ export function useRequest<T>() {
     setPending(true);
     setReply(null);
 
-    const result = await request<T>(path, init, controller.signal);
+    const labRequest = path.startsWith('/api/v1/labs/');
+    const headers = new Headers(init.headers);
+    if (labRequest && init.method === 'POST' && session.mode === 'seminar' && session.csrfToken) {
+      headers.set('X-SpringLab-CSRF', session.csrfToken);
+    }
+    const result = await request<T>(path, { ...init, headers }, controller.signal);
     if (controller.signal.aborted) return null;
     active.current = null;
     setReply(result);
     setPending(false);
+    const problem = result.data as Problem | null;
+    if (labRequest && session.mode === 'seminar' &&
+        (problem?.type === 'urn:springlab:problem:session-required' ||
+         problem?.type === 'urn:springlab:problem:csrf')) {
+      session.onExpired();
+    }
     return result;
-  }, []);
+  }, [session]);
 
   return { run, pending, reply };
 }

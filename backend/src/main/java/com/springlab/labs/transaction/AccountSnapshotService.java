@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class AccountSnapshotService {
     private final AccountStore accounts;
 

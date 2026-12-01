@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import static com.springlab.common.RequestTrace.Stage.SERVICE_ENTER;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class RequestJourneyService {
     private static final Logger log = LoggerFactory.getLogger(RequestJourneyService.class);
 

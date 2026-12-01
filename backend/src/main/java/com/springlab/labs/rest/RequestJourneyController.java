@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static com.springlab.common.RequestTrace.Stage.CONTROLLER_ENTER;
 
 @RestController
-@Profile("demo")
+@Profile("demo | seminar")
 @RequestMapping("/api/v1/labs/rest")
 class RequestJourneyController {
     private final RequestJourneyService orders;

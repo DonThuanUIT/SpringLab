@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("demo")
+@Profile("demo | seminar")
 @RequestMapping("/api/v1/labs/jpa")
 class JpaLabController {
     private static final Set<Integer> SUPPORTED_SIZES = Set.of(10, 50, 100);

@@ -11,7 +11,7 @@ import static com.springlab.labs.transaction.TransactionResult.Stage.CREDIT_FLUS
 import static com.springlab.labs.transaction.TransactionResult.Stage.DEBIT_FLUSHED;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class IndependentWriteService {
     private final AccountStore accounts;
 

@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class JpaQueryService {
     private final EntityManager entityManager;
 

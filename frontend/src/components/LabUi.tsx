@@ -40,8 +40,12 @@ export function RequestError({ reply, children }: { reply: Reply<unknown>; child
   const problem = reply.data as Problem | null;
   const conflict = problem?.type?.endsWith('transaction-busy') ? 'Lab đang bận. '
     : problem?.type?.endsWith('transaction-insufficient-funds') ? 'Không đủ số dư. ' : '';
+  const seminar = problem?.type?.endsWith('seminar-rate') ? 'Quá nhiều yêu cầu. Vui lòng thử lại sau.'
+    : problem?.type?.endsWith('seminar-capacity') ? 'Seminar đã đủ phiên. Vui lòng thử lại sau.'
+    : problem?.type?.endsWith('seminar-busy') ? 'Seminar đang bận. Vui lòng thử lại.'
+    : problem?.type?.endsWith('participation-code') ? 'Nhập mã tham gia seminar để tiếp tục.' : null;
   return <>
-    <Notice tone="danger">{conflict}{reply.issue ?? problem?.detail ?? 'Không thể hoàn thành yêu cầu.'} {children}</Notice>
+    <Notice tone="danger">{conflict}{reply.issue ?? seminar ?? problem?.detail ?? 'Không thể hoàn thành yêu cầu.'} {children}</Notice>
     <Meta reply={reply} />
   </>;
 }

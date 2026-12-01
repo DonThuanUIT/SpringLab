@@ -53,6 +53,16 @@ Mở [SpringLab](http://127.0.0.1:5173/) và chờ **Backend UP**. Có thể ki�
 
 Để kiểm thử riêng backend sau khi cài dependencies, chạy `.\mvnw.cmd -B -ntp test` trong `backend/`. Để xây dựng lại frontend, chạy `npm.cmd run build` trong `frontend/`.
 
+## Diễn tập seminar nhiều phiên trên loopback
+
+Sau khi build, dừng backend demo rồi chạy lệnh sau trong `backend/`:
+
+```powershell
+& "$env:JAVA_HOME/bin/java.exe" -jar target/springlab-0.1.0.jar --spring.profiles.active=seminar --springlab.seminar.local-http=true --springlab.seminar.origin=http://127.0.0.1:5173
+```
+
+Trong `frontend/`, dùng `npm.cmd run dev` hoặc `.\node_modules\.bin\vite.cmd preview --host 127.0.0.1 --port 5173 --strictPort`. Mở trang với đúng địa chỉ 127.0.0.1, chọn một lab rồi bấm **Bắt đầu phiên ẩn danh**. Dùng hai hồ sơ trình duyệt độc lập để kiểm tra số dư riêng. Phiên hết hạn hoặc backend khởi động lại sẽ yêu cầu kết nối lại. [Cấu hình, giới hạn và kết quả kiểm thử](docs/09-anonymous-sandbox.md).
+
 ## Chạy bằng dependencies đã cài
 
 Giữ JAR đã build và `frontend/node_modules` trên laptop. Chạy JAR như trên để khởi động backend mà không gọi Maven. Nếu muốn khởi động từ mã nguồn đã có cache, dùng terminal backend với JDK 21 đã thiết lập:
@@ -82,6 +92,6 @@ Quy trình dùng cache đã được kiểm tra trên bản dự phòng Spring B
 
 `LOCAL_DEMO` là sandbox giao dịch chia sẻ trong một JVM trên laptop. Nhấn **Đặt lại số dư** để khôi phục tài khoản trước một lần demo. Khởi động lại backend tạo mới H2 và khôi phục toàn bộ dữ liệu seed. Bean Explorer, Security Arena và AI Backend Doctor vẫn ở trạng thái **Coming soon**.
 
-Bản hiện tại phục vụ trên loopback. Khi khởi động profile demo, health có thể trả 503 cho đến khi seed hoàn tất rồi trả 200. Bản dự phòng Spring Boot 3 vẫn ở main (0863f2f) và nhánh audit (c6c9c63). Public hosting cần xác minh bản vá Java và Node, production routing, giới hạn tài nguyên và cô lập sandbox cho các phiên ẩn danh. [Báo cáo migration](docs/08-spring-boot-migration.md) · [Đề xuất triển khai seminar](docs/06-seminar-deployment.md)
+Bản hiện tại phục vụ trên loopback. Khi khởi động profile demo, health có thể trả 503 cho đến khi seed hoàn tất rồi trả 200. Bản dự phòng Spring Boot 3 vẫn ở main (0863f2f) và nhánh audit (c6c9c63). Public hosting cần xác minh bản vá Java và Node, production routing, giới hạn tài nguyên và kiểm thử lại các phiên ẩn danh qua ingress thật. [Báo cáo migration](docs/08-spring-boot-migration.md) · [Đề xuất triển khai seminar](docs/06-seminar-deployment.md)
 
 Xem [bằng chứng triển khai](IMPLEMENTATION_STATUS.md) và [tiêu chí nghiệm thu](docs/05-acceptance-and-delivery.md).

@@ -285,3 +285,13 @@ Phase 6 remains open for the network-disconnected part of AC12. The Phase 6 Mave
 - [ ] Keep AC12 open for the network-disconnected rehearsal. Public deployment awaits verified platform controls and anonymous sandbox isolation.
 
 [Read the migration report and exact verification commands](docs/08-spring-boot-migration.md).
+
+## Phase 7.2 · Anonymous seminar sessions · 2026-12-01
+
+- [x] Added an explicitly configured seminar profile and session isolation. Preserved existing demo, default gating, transaction semantics and the shared JPA dataset.
+- [x] `mvnw.cmd -B -ntp clean verify` exited 0 with 95 tests, including all 86 existing cases. The focused `SeminarIntegrationTest` run exited 0 with nine cases. It verified real HTTP isolation, expiry, cleanup, capacity and security controls.
+- [x] `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck`, and `npm.cmd run build` exited 0. Browser smoke covered all three labs, highlighting, 390 px layout and reconnect after restart without replay.
+- [x] Packaged loopback rehearsal used two isolated cookie jars and measured a six-visitor burst. All 156 burst requests succeeded. Peak sampled JVM working set was 375.14 MiB. Hosted capacity remains unverified.
+- [ ] Keep AC12 open until a physically disconnected rehearsal. Public deployment still requires an approved platform rehearsal and verified ingress and runtime controls.
+
+[Read the Phase 7.2 operating and verification notes](docs/09-anonymous-sandbox.md).

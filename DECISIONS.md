@@ -83,3 +83,7 @@ The approved local fallback remains on main. Recommend evaluating a supported Bo
 ## D14 · Supported Boot 4.1 baseline on the migration branch
 
 Use Spring Boot 4.1.3, Framework 7.0.11, Servlet 6.1, Hibernate 7.4.15.Final, H2 2.4.240 and native Jackson 3. Keep coordinated Tomcat 11.0.29 and Jackson BOM 3.1.9 patches. Use the Boot-managed Log4j 2.25.5 family. The demo health endpoint now includes readiness during seeding. Preserve the two Boot 3 refs and the original P0 specifications. See the [migration report](docs/08-spring-boot-migration.md) for the owner-authorized scope and verification.
+
+## D15 · Anonymous seminar sessions
+
+Keep `demo` and the default profile semantics. Explicit `seminar` activation requires one trusted origin. Use 256-bit opaque cookie IDs and separate synchronizer tokens, with a bounded single-JVM registry and no personal accounts. Lazily initialize two rows per owner in H2 using a composite primary key. Keep one lock per sandbox through initialization, transactions and expiration cleanup. Use global and per-session fixed-window limits and reject capacity before creating more state. Store an optional event code in deployment secret configuration. The loopback HTTP option uses a distinct development cookie. See [Phase 7.2](docs/09-anonymous-sandbox.md) for verified behavior and remaining hosted prerequisites.

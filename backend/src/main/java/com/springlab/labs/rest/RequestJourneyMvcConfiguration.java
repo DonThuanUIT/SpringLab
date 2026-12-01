@@ -13,7 +13,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import static com.springlab.common.RequestTrace.Stage.HANDLER_SELECTED;
 
 @Configuration(proxyBeanMethods = false)
-@Profile("demo")
+@Profile("demo | seminar")
 class RequestJourneyMvcConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

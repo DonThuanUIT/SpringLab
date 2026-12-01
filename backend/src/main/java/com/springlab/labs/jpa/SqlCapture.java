@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("demo")
+@Profile("demo | seminar")
 class SqlCapture implements StatementInspector, HibernatePropertiesCustomizer {
     private static final int MAX_STATEMENTS = 120;
     private static final int MAX_STATEMENT_LENGTH = 2_000;
