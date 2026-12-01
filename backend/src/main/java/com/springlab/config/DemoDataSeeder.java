@@ -24,8 +24,8 @@ public class DemoDataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        entityManager.persist(new Account(1, "A", 1_000_000));
-        entityManager.persist(new Account(2, "B", 1_000_000));
+        entityManager.persist(new Account(Account.DEBIT_ID, "A", Account.INITIAL_BALANCE));
+        entityManager.persist(new Account(Account.CREDIT_ID, "B", Account.INITIAL_BALANCE));
 
         // Contiguous department IDs let both future fetch strategies select the same prefix.
         for (long departmentId = 1; departmentId <= DEPARTMENT_COUNT; departmentId++) {

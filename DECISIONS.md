@@ -40,3 +40,13 @@ Use checked-in snippets with file and method labels. Update them alongside backe
 - **Malformed input UI.** `docs/03` makes a malformed JSON preset optional and AC03 requires the backend behavior. An editable JSON textarea provides a simple path to demonstrate it and inspect the raw request. Keep valid, negative-quantity, and missing-name presets.
 - **Startup and packaging.** The Vite development server is the seminar host. Production hosting and a production SPA fallback are conditional in the product requirements. The P0 build still must type-check and bundle successfully. Offline rehearsal starts after dependency installation and wrapper warm-up.
 - **Time and priority.** `docs/05` budgets a P1 slot after P0 stability. Reserve that time for P0 defects and rehearsal in this plan. The kickoff instructions defer implementation here because the active request is the Phase 0 review.
+
+## D07 · Transaction sandbox boundary
+
+The web boundary selects `SandboxScope.LOCAL_DEMO` for every transaction request. The same scope is used for lock selection, account lookup, reset, fresh reads, and the proxied write calls. `AccountStore` is the runtime account access point and resolves the local scope to the two existing seed IDs. The lock is held across the before read, write proxy calls, and after read. The two strategies receive the scope without needing to know how the caller was identified.
+
+Expected injected failures are experiment outcomes. The orchestrator catches only the exact injected exception and checks fresh committed state before returning an outcome. Flush events occur inside the service methods. Commit and rollback completion events are recorded after the corresponding proxy boundary. D02 continues to govern availability in the overview until the transaction UI is integrated.
+
+## D08 · Seminar hosting is a separate decision
+
+Evaluate the wizard's native two-service option first. Establish Java 21 and Maven support, quotas, private ingress, same-origin routing and resource measurements before choosing hosted settings. Retain the local loopback profile and use it for the offline demo. A hosted profile, combined JAR, and container remain design options in [docs/06-seminar-deployment.md](docs/06-seminar-deployment.md). Hosted sessions, access controls and deployment require later verification.

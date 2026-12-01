@@ -10,6 +10,10 @@ import org.hibernate.annotations.Check;
 @Table(name = "lab_account")
 @Check(constraints = "balance >= 0")
 public class Account {
+    public static final long DEBIT_ID = 1;
+    public static final long CREDIT_ID = 2;
+    public static final long INITIAL_BALANCE = 1_000_000;
+
     @Id
     private Long id;
 
@@ -26,5 +30,17 @@ public class Account {
         this.id = id;
         this.label = label;
         this.balance = balance;
+    }
+
+    AccountSnapshot.Entry snapshot() {
+        return new AccountSnapshot.Entry(id, label, balance);
+    }
+
+    void changeBalance(long delta) {
+        balance += delta;
+    }
+
+    void resetBalance() {
+        balance = INITIAL_BALANCE;
     }
 }

@@ -1,6 +1,6 @@
 # SpringLab implementation status
 
-2026-12-01 · **Phase 0 and Phase 1 complete. Lab implementation pending review.**
+2026-12-01 · **Phases 0, 1, and 2 complete. Transaction backend ready for review.**
 
 ## Milestones
 
@@ -8,7 +8,7 @@
 - [x] Inventory the repository and inspect Windows, Java, Maven, Node/npm, Git, and browser availability.
 - [x] Check candidate dependency metadata and record assumptions, risks, and acceptance mapping in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [DECISIONS.md](DECISIONS.md).
 - [x] Scaffold Maven Wrapper and frontend lockfile. Resolve dependencies, start both services, verify health and seed.
-- [ ] Implement and verify Transaction Disaster (AC04–AC07).
+- [x] Implement and verify the Transaction Disaster backend (AC04–AC07).
 - [ ] Implement and verify JPA Performance Race (AC08–AC09).
 - [ ] Implement and verify Request Journey (AC01–AC03).
 - [ ] Integrate Dashboard and the three lab UIs (AC00, AC10).
@@ -72,3 +72,28 @@ npm.cmd run dev
 ```
 
 Open [SpringLab](http://127.0.0.1:5173/). Initial setup downloads dependencies. The local demo uses in-memory data and the two listeners above.
+
+## Phase 2 delivery · 2026-12-01
+
+**Transaction Disaster backend verified against AC04–AC07.** The demo profile serves `GET /api/v1/labs/transaction/accounts`, `POST /api/v1/labs/transaction/reset`, and `POST /api/v1/labs/transaction/run`. The overview still marks Transaction Disaster **Coming soon** until its UI is integrated under D02.
+
+### Observed H2 outcomes
+
+Each matrix case started with A and B at 1,000,000 VND after HTTP reset. Real HTTP responses and separate JDBC reads agreed:
+
+- **AC04 · Independent, fault enabled.** `PARTIAL_COMMIT`. A 500,000, B 1,000,000, total 1,500,000 VND. Events were `DEBIT_FLUSHED → DEBIT_COMMITTED → INJECTED_FAILURE`.
+- **AC05 · Atomic, fault enabled.** `ROLLED_BACK`. A and B 1,000,000 each, total 2,000,000 VND. Events were `DEBIT_FLUSHED → INJECTED_FAILURE → ROLLBACK_COMPLETED`.
+- **AC06 · Both strategies, fault disabled.** `COMMITTED`. A 500,000, B 1,500,000, total 2,000,000 VND in each case. The independent result recorded separate debit and credit commits. The atomic result recorded both flushes and one commit completion.
+- **AC07 · Funds and contention.** At A 0 and B 2,000,000, either mode returned HTTP 409 and left both balances unchanged. While a real debit was held after Hibernate flush, a separate JDBC read still saw the original committed balances. Competing reset, run and snapshot requests returned HTTP 409. After release, the held run produced the expected partial commit and reset restored both baselines.
+
+### Commands and results
+
+Ran from `backend/` with `JAVA_HOME=C:/Program Files/Java/jdk-21.0.12.1` and the Java 21 bin directory first on the path.
+
+- `.\mvnw.cmd -B -ntp '-Dtest=TransactionLabIntegrationTest' test` exited **0**. **18 tests**, zero failures, zero errors, zero skipped.
+- `.\mvnw.cmd -B -ntp test` exited **0**. **23 tests**, zero failures, zero errors, zero skipped, including the five Phase 1 infrastructure checks. The Phase 1 demo-only transaction-route expectation moved from unavailable to covered by the new tests. The default profile explicitly verifies all three transaction endpoints are absent.
+- The tests exercised loopback HTTP and isolated in-memory H2 with direct committed-state assertions. They also covered repeated reset, invalid body types, missing input, correct media type and method errors, request ID correlation, and a generic response for an unexpected failure. The Mockito Java agent warning remains informational on Java 21.
+
+### Scope and open checks
+
+The controller selects one server-owned `LOCAL_DEMO` scope. Account access and lock selection both use it. Browser integration, actual server-managed sessions, and hosting behavior remain open. The [seminar deployment proposal](docs/06-seminar-deployment.md) records the native Vibe Host option and its verification prerequisites. The Phase 2 work uses the existing local profile and dependencies.

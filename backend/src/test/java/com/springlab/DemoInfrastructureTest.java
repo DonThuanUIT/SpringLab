@@ -43,7 +43,7 @@ class DemoInfrastructureTest {
     void exposesOnlyHealthManagementEndpointAndKeepsLabsUnavailable() {
         for (String path : List.of("/actuator", "/actuator/env", "/actuator/beans",
                 "/actuator/configprops", "/actuator/metrics", "/h2-console/",
-                "/api/v1/labs/transaction/accounts", "/api/v1/labs/jpa/dataset")) {
+                "/api/v1/labs/jpa/dataset")) {
             ResponseEntity<String> response = http.getForEntity(path, String.class);
             assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.NOT_FOUND);
             assertThat(response.getHeaders().getFirst("X-Request-Id")).as(path).isNotBlank();
