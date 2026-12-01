@@ -1,8 +1,8 @@
 # SpringLab seminar deployment proposal
 
-2026-12-01 · Phase 7.2 local verification
+2026-12-01 · Phase 7.3 production candidate
 
-The preferred hosting candidate is Vibe Host's native two-service flow. The verified loopback setup remains the offline seminar fallback. The local setup includes all three labs and a verified loopback seminar profile. Hosted packaging, configuration, and public access require a separate review.
+The selected deployment candidate is the combined executable JAR verified on loopback. The native two-service flow remains an option if this account supports private API routing under the same browser origin and production static serving. Vibe Host settings and hosted traffic require separate verification. [Deployment runbook](10-vibe-host-deployment.md)
 
 ## What is confirmed
 
@@ -25,7 +25,7 @@ If the provider only offers separate browser-visible origins, it would require e
 
 ### Single executable JAR
 
-A future packaging step could build the Vite assets, bundle them as Spring Boot static resources, and run one executable JAR on Java 21. One port can serve the browser, API and health at the same origin, using one runtime slot if the platform supports Java artifacts. This requires a repeatable combined build and a browser-route fallback that excludes API and Actuator paths. The current Maven backend build does not bundle the frontend. Hosting compatibility, build quotas and static routing remain unverified.
+Phase 7.3 verified the optional Maven `-Pbundle-ui` build and the `seminar,bundled` profiles. One address serves the static bundle, API, and health. Browser route refresh and API error handling were verified locally. Vibe Host still needs to confirm a repository-root build or executable JAR intake, patched JVM availability, one private service slot and ingress settings. [Build and private rehearsal](10-vibe-host-deployment.md)
 
 ### Single container
 

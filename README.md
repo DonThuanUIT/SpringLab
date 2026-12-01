@@ -12,13 +12,13 @@ Trình duyệt chạy React 19, TypeScript và Tailwind CSS qua Vite 8 tại [12
 
 ## Chuẩn bị trên Windows
 
-Cần JDK 21, Node.js 24 LTS, npm và trình duyệt hiện đại. Môi trường kiểm thử dùng Oracle JDK 21.0.12.1, Node 24.21.0 và npm 11.19.0. Dùng hai PowerShell terminal bắt đầu ở thư mục repository. Điều chỉnh đường dẫn JDK bên dưới theo máy của bạn. Lần đầu cần kết nối mạng để nạp Maven Wrapper và dependencies.
+Cần JDK 21, Node.js 24 LTS, npm và trình duyệt hiện đại. Ứng viên Phase 7.3 đã được kiểm thử với Temurin 21.0.13.1+2, Node 24.23.0 và npm 11.21.3. Dùng hai PowerShell terminal bắt đầu ở thư mục repository. Điều chỉnh đường dẫn JDK bên dưới theo máy của bạn. Lần đầu cần kết nối mạng để nạp Maven Wrapper và dependencies.
 
 Terminal backend, build và kiểm thử từ đầu:
 
 ```powershell
 Set-Location backend
-$env:JAVA_HOME = 'C:/Program Files/Java/jdk-21.0.12.1'
+$env:JAVA_HOME = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.13.1+2'
 $env:Path = "$env:JAVA_HOME/bin;$env:Path"
 & "$env:JAVA_HOME/bin/java.exe" -version
 .\mvnw.cmd -B -ntp clean verify
@@ -62,6 +62,17 @@ Sau khi build, dừng backend demo rồi chạy lệnh sau trong `backend/`:
 ```
 
 Trong `frontend/`, dùng `npm.cmd run dev` hoặc `.\node_modules\.bin\vite.cmd preview --host 127.0.0.1 --port 5173 --strictPort`. Mở trang với đúng địa chỉ 127.0.0.1, chọn một lab rồi bấm **Bắt đầu phiên ẩn danh**. Dùng hai hồ sơ trình duyệt độc lập để kiểm tra số dư riêng. Phiên hết hạn hoặc backend khởi động lại sẽ yêu cầu kết nối lại. [Cấu hình, giới hạn và kết quả kiểm thử](docs/09-anonymous-sandbox.md).
+
+## Diễn tập với JAR chứa giao diện đã build
+
+Build frontend theo lệnh ở trên. Từ thư mục `backend/` trong PowerShell, đóng phiên demo trước rồi chạy:
+
+```powershell
+.\mvnw.cmd -B -ntp -Pbundle-ui clean verify
+& "$env:JAVA_HOME/bin/java.exe" -Xms128m -Xmx384m -jar target/springlab-0.1.0.jar --spring.profiles.active=seminar,bundled --server.address=127.0.0.1 --server.port=8183 --springlab.seminar.local-http=true --springlab.seminar.origin=http://127.0.0.1:8183
+```
+
+Mở [SpringLab trên loopback](http://127.0.0.1:8183/). JAR phục vụ cả giao diện, API và health qua một cổng. Dùng profile `seminar,bundled` với origin HTTPS thật khi triển khai; cấu hình Vibe Host vẫn cần xác minh. [Hướng dẫn triển khai và danh sách cần xác nhận](docs/10-vibe-host-deployment.md)
 
 ## Chạy bằng dependencies đã cài
 
