@@ -1,6 +1,40 @@
 # SpringLab Vibe Host deployment runbook
 
-2026-12-01 · Phase 7.3 · Verified local candidate. Hosted verification is pending.
+2026-12-01 · Phase 8.1.1 · Local deployment hotfix. Hosted verification is pending.
+
+## Phase 8.1.1 · Dockerfile candidate after deployment #1
+
+The Vibe Host log loaded `555ad522` from Git, classified the `backend/` subdirectory as Java, and selected port 8080. Nixpacks 1.41.0 chose `jdk17` and used `chmod +x ./mvnw && ./mvnw -DoutputFile=target/mvn-dependency-list.log -B -DskipTests clean dependency:list install`. Maven Wrapper rejected the archive checksum at containerization. Validate Image, Run Container, proxy, TLS and health were unreached. The provider's later auto-repair ran out of server memory and reported no source change.
+
+### Maven checksum investigation
+
+- Both tracked wrapper files use LF and `backend/mvnw` is executable in Git. Wrapper 3.3.4 pins Maven 3.9.16 at Maven Central with ZIP SHA-256 `5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce`.
+- A clean Linux container downloaded the ZIP and tarball anew from Maven Central. Both matched Apache's independently published SHA-512 values. The ZIP also matched the committed SHA-256. The official tarball's SHA-256 is `80ffca22aed9e8b9713a232f3394fd81d7f20322df75efdb2b047dbd3e3a23bb`. With no `unzip`, the wrapper fetched the tarball, rejected it against the ZIP checksum, and stopped. Installing `unzip` made the existing wrapper pass and report Maven 3.9.16. The original Windows build used the ZIP path and the Phase 7.3 Linux verification passed with `unzip` present. [Apache downloads](https://maven.apache.org/download.cgi) · [Apache ZIP SHA-512](https://downloads.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip.sha512) · [Apache tarball SHA-512](https://downloads.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz.sha512)
+- The Linux experiment reproduced the error text and a plausible cause. Provider evidence still needs to show whether `unzip` was present and which archive the failed job actually fetched. If `unzip` was present, ask support to inspect the downloaded URL, response and digest, any `MVNW_REPOURL` override, network proxy or mirror, and the scope of cached distributions. Maven repository settings for dependencies are separate from the wrapper bootstrap. Never run an archive that fails verification or change the expected hash to match an unexplained download.
+
+### Owner settings for the one-service Dockerfile route
+
+After the owner confirms branch automation and separately authorizes a private rehearsal, select `DonThuanUIT/SpringLab` at the reviewed commit on `codex/phase-8-1-1-hosting-hotfix`. The current approved `release` ref stays preserved. Ask Vibe Host to use the repository-root Dockerfile with build context `.` and to run the resulting image with its entrypoint. The Docker build itself builds and type-checks `frontend/` from its lockfile, builds and tests the bundled Java JAR, and copies only `/app/springlab.jar` into the final JRE image. It uses UID/GID `10001:10001` and starts `java -Xms128m -Xmx384m -jar /app/springlab.jar`. Node and Maven are build-only.
+
+- Build needs registry access for the official Node and Temurin images, the Ubuntu package mirrors for `unzip`, and HTTPS to Maven Central and the npm registry. Node `24.23.0-bookworm-slim` and Temurin `21.0.13.1_2` JDK and JRE Noble tags each pin the official immutable image index in the [Dockerfile](../Dockerfile). Ubuntu's signed package repository supplies the build-stage `unzip`; `sha256sum` is checked before Maven runs.
+- Run one instance, without autoscaling or overlapping active replicas. Set `SERVER_PORT=8080` if ingress and probe confirm 8080, or use the provider's confirmed internal port. If Vibe Host exposes only its own `PORT`, ask the provider to map it to `SERVER_PORT` explicitly. Set `SERVER_ADDRESS=0.0.0.0` only inside an ingress-isolated service. The production image inherits the app's loopback binding until set. Pin probe to `GET /actuator/health`, expecting HTTP 200 with `{"status":"UP"}`.
+- Use `SPRING_PROFILES_ACTIVE=seminar,bundled`, `SPRINGLAB_SEMINAR_ORIGIN=https://<approved-private-hostname>` with no trailing slash, and `SERVER_FORWARD_HEADERS_STRATEGY=none`. Leave `SPRINGLAB_SEMINAR_LOCAL_HTTP` unset. Inject the participation code through a masked runtime secret. Use the existing pilot limits below. TLS may terminate at verified ingress with a private upstream HTTP socket. All default and custom hostnames must respect private access.
+- Obtain owner screenshots or written support confirmation of Dockerfile precedence over auto-detection, context `.`, Docker build support and limits, single-service sizing, start command and effective port, probe, runtime variables and secret masking, access-controlled HTTPS, ingress limits, quotas, logs and rollback. Confirm GitHub branch mappings, automatic deploy settings and provider auto-repair settings before any push. If the provider forces two services or offers only public ingress for this route, stop at the owner gate.
+
+Local clean build from the repository root, with no generated directories included:
+
+```sh
+git archive --format=tar HEAD | docker build --platform linux/amd64 --no-cache --progress=plain -t springlab:phase-8-1-1 -
+docker image inspect springlab:phase-8-1-1
+```
+
+A loopback rehearsal must use an HTTPS termination setup with a client-trusted local certificate and a loopback port publication. The verification run published only `127.0.0.1:8443`, forwarded to container port 8080, mounted a temporary TLS store read-only, and kept the production cookie behavior active.
+
+### Conditional Nixpacks fallback
+
+Nixpacks 1.41.0 recognizes Java 21 with `NIXPACKS_JDK_VERSION=21` when the Java provider applies, and its documented `NIXPACKS_APT_PKGS` can add `unzip`. Confirm `sha256sum` and exact Java build/runtime patch levels from the actual plan. The stock Node 24 provider in this release pins a Nix snapshot that supplies **24.10.0**. A Node 24 major-version selector alone will not provide the verified patched toolchain. At repository root, the app also needs explicit setup and build commands because its package manifest and POM live in separate subdirectories. [Nixpacks Java provider source](https://github.com/railwayapp/nixpacks/blob/v1.41.0/src/providers/java.rs) · [Node provider source](https://github.com/railwayapp/nixpacks/blob/v1.41.0/src/providers/node/mod.rs) · [Pinned Node 24 derivation](https://github.com/NixOS/nixpkgs/blob/23f9169c4ccce521379e602cc82ed873a1f1b52b/pkgs/development/web/nodejs/v24.nix#L24-L27) · [Nixpacks configuration](https://nixpacks.com/docs/configuration/environment)
+
+No repository-root Nixpacks config is enabled. Revisit it only when the provider can select verified patched Java 21 and Node 24 packages explicitly, preserve both source directories under one root context, and honor the build and start commands in this runbook. Request a preview of the generated plan and the tool version output before relying on it. A backend-only context cannot build the combined JAR. A privately accepted prebuilt JAR or image is a separate capability to confirm with support.
 
 ## Deployment topology
 
