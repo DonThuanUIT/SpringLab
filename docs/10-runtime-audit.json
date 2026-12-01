@@ -1,0 +1,17 @@
+{
+  "auditedAt": "2026-12-01",
+  "database": "https://api.osv.dev/v1/",
+  "jarSha256": "77fdc56fd5a9929dd3c15e07855d1fdc1d4f374cc907d531537cc76e2241543c",
+  "unchangedRuntimeCoordinates": 78,
+  "previousInventory": "08-maven-audit-evidence.json",
+  "matches": {},
+  "frontendAssetSha256": {
+    "assets/index-CUBzMwUC.css": "b428c6b7d5a369d6bbf20eca2e4bebebe0aa2a6f25fe597a6961c0021630bf1f",
+    "assets/index-DSOapF3U.js": "af112752043d15b86fbde7b7378fe39875df4483ca2186e0a78ee087d5c88d2f",
+    "assets/java-BXcb2rRD.js": "81065d6635b09fe43fd092fd1ff486abd97fbf2712d59705fdbc2ba904ce7373",
+    "assets/json-qhed-kSA.js": "cde89b6485baf9a68c80f28098ff191e7ba063cd0c5c50d2f9abf57f5e4be826",
+    "assets/sql-CEbI0hMM.js": "d24bf09f14609073d7faa41f010fa7bc81a620d20efbf5da5878e109a308df2c",
+    "assets/syntax-8KkiAJze.js": "58690722b5910f998f28ef91719fa6a3216b337896b6595a6287c17f28aa388c",
+    "index.html": "6e360912f45057f87c53b51942b8afaaa8a230e1b5cf98bf93dc35da318f9c53"
+  }
+}
