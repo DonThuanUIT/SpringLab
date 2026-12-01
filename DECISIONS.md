@@ -1,0 +1,42 @@
+# SpringLab Phase 0 decisions
+
+2026-12-01 · Proposed implementation choices for review. The requirements in `AGENTS.md` and `docs/` govern P0.
+
+## D01 · Dependencies and version pins
+
+- **Java and Maven.** Compile for Java 21 and run on the installed Oracle JDK 21.0.12.1. Generate Maven Wrapper 3.3.4 (`only-script`) using the verified local Maven 3.9.16 executable. Pin the wrapper to Maven 3.9.16 and the official distribution SHA-256 for repeatable bootstrap. Set `JAVA_HOME` explicitly in the backend shell. [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/) · [Maven 3.9.16 release notes](https://maven.apache.org/docs/3.9.16/release-notes.html)
+- **Spring.** Use `spring-boot-starter-parent` and the Spring Boot Maven plugin at 3.5.16. This is the final open-source 3.5.x release, consistent with the seminar's Spring Boot 3.x requirement. Limit its use to the local educational demo. Declare the Web, Validation, Data JPA, Actuator, and Test starters and runtime H2. The parent manages Spring Framework 6.2, Hibernate ORM 6.6.53.Final, Hibernate Validator 8.0.3.Final, and H2 2.3.232. Use the Boot baseline without individual transitive version overrides. [Spring Boot 3.5.16 release](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/) · [System requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) · [Managed versions](https://docs.spring.io/spring-boot/3.5/appendix/dependency-versions/coordinates.html)
+- **Frontend runtime and build.** Start with Node 24.21.0 LTS and npm 11.19.0. Pin `react` and `react-dom` 19.3.1, `react-router-dom` 7.18.7, `vite` 8.4.0, `@vitejs/plugin-react` 6.3.0, `typescript` 7.0.2, `tailwindcss` and `@tailwindcss/vite` 4.3.5, `@types/react` 19.3.3, and `@types/react-dom` 19.3.0. React Router supplies browser-history routes and refresh through Vite's SPA fallback. Type-check before bundling. Use Tailwind via its Vite plugin and plain CSS for the query-count bars. [Node release lines](https://nodejs.org/en/about/previous-releases) · [Vite 8.4.0](https://github.com/vitejs/vite/releases/tag/v8.4.0) · [React plugin releases](https://github.com/vitejs/vite-plugin-react/releases) · [Tailwind Vite manifest](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/@tailwindcss-vite/package.json)
+- **Verified compatibility and remaining gates.** npm registry metadata confirms Node 24 satisfies Vite and its React plugin's `^20.19.0 || >=22.12.0` range. The React plugin accepts Vite 8 and Tailwind's plugin includes Vite 8 in its peer range. React DOM requires `react ^19.3.1`, the Router supports React/React DOM 18 or newer, and the DOM types accept `@types/react ^19.3.0`. The Maven parent returned HTTP 200. The wrapper bootstrap, full Maven dependency resolution, npm native Windows package selection, and clean install and build remain scaffold gates. Record any pin adjustment and commit the generated lockfile with the scaffold.
+
+## D02 · Runtime, seed, and catalog
+
+Use two loopback processes with fixed default ports, Vite strict port mode, and a same-origin proxy for `/api` and `/actuator/health`. Run the demo with `demo` explicitly selected. Use one in-memory H2 database, Hibernate `create-drop` for the demo schema, and a transactional startup seed with fixed IDs. Implement the documented nonnegative balance constraint and employee department index in the entity mapping. Reset updates only the seeded account rows. Use DB-derived dataset counts and counts per department, and verify the seed on restart. Keep the health endpoint available independently of lab profile activation.
+
+Treat the API catalog as the source of lab availability. A P0 route is advertised as available at delivery when the API and UI both work. Show planned modules as disabled Coming soon entries. Use regular history routes for the three P0 labs and omit the optional version badge. Match the specification's Vietnamese UI and use system font fallbacks for offline operation.
+
+## D03 · Transaction evidence and AC07
+
+Use one JVM lock for run, reset, and snapshot, and return 409 with a stable busy problem when any operation cannot take it. Keep before and after reads on fresh read-only transactions. Use the exact injected runtime exception for the intended experiment. A matched state and the observed proxy boundary determine the outcome. Unexpected exceptions return a generic 500 and the UI prompts for a fresh snapshot or reset.
+
+`docs/05` lists lock contention under required AC07 but describes the concurrency test as optional when reproduction is unreliable. Preserve the acceptance gate by making it reproducible. Use bounded coordination in test code to hold a real run after it owns the lock and submit a competing reset. Record AC07 as open if this evidence is missing.
+
+## D04 · HTTP contract details
+
+Issue the backend-generated `X-Request-Id` on every application-handled response, including health and MVC error responses. Use the header for simple snapshot/catalog result shapes and include the same `requestId` in bodies that specify it. An error generated by Vite or a failed network request may lack the header and problem body. The UI displays the available transport evidence.
+
+Use optional `errors` and `trace` fields only when relevant. Preserve the 404/405/415 statuses, represent expected injected transaction failures as HTTP 200 experiment outcomes, and use 409 for contention or insufficient funds. Specify strict JSON scalar coercion for numeric and Boolean lab inputs so that strings and fractional values cannot silently become valid integers or Booleans. DTO constraint failures retain field errors. Exercises in Request Journey are validated and accepted in memory.
+
+## D05 · JPA evidence and source excerpts
+
+Follow the canonical DTO comparison, fresh contexts, disabled cache/batching, and bounded thread-local inspector design in `docs/03`. An inspector tied to a session factory is shared across sessions, so scope capture to the synchronous worker thread and clear it in `finally`. Keep timing secondary to SELECT counts and label the ORM boundary. Render an explicit warning if DTO comparison fails. [Hibernate 6.6 StatementInspector](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/resource/jdbc/spi/StatementInspector.html)
+
+Use checked-in snippets with file and method labels. Update them alongside backend changes and verify against source during delivery. Keep the excerpts limited to the mechanism each lab demonstrates so production packaging and source browsing are unnecessary.
+
+## D06 · Specification review notes
+
+- **Health scope.** `docs/01` gives P0 the live dashboard and places enhanced health in P1. `docs/03` requires the real Actuator endpoint for P0. Use baseline health in P0 and leave enhanced presentation or metrics for later. Disable other Actuator endpoints and HTTP discovery links to satisfy a literal health-only check. [Actuator endpoint controls](https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html)
+- **Architecture references.** README's Spring Framework 6.2 reference URL returned 404 during discovery, and its Hibernate link is for 6.4 while Boot manages 6.6. Use the version-matched API references for implementation. [Spring Framework 6.2.19 Transactional API](https://docs.spring.io/spring-framework/docs/6.2.19/javadoc-api/org/springframework/transaction/annotation/Transactional.html) · [Hibernate 6.6 StatementInspector](https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/resource/jdbc/spi/StatementInspector.html)
+- **Malformed input UI.** `docs/03` makes a malformed JSON preset optional and AC03 requires the backend behavior. An editable JSON textarea provides a simple path to demonstrate it and inspect the raw request. Keep valid, negative-quantity, and missing-name presets.
+- **Startup and packaging.** The Vite development server is the seminar host. Production hosting and a production SPA fallback are conditional in the product requirements. The P0 build still must type-check and bundle successfully. Offline rehearsal starts after dependency installation and wrapper warm-up.
+- **Time and priority.** `docs/05` budgets a P1 slot after P0 stability. Reserve that time for P0 defects and rehearsal in this plan. The kickoff instructions defer implementation here because the active request is the Phase 0 review.

@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0d1117;
+  --color-panel: #161b22;
+  --color-line: #30363d;
+  --color-ink: #e6edf3;
+  --color-muted: #94a3b8;
+  --color-primary: #4ade80;
+}
+
+body {
+  @apply min-w-72 bg-canvas font-sans text-ink;
+}
