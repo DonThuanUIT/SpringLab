@@ -262,3 +262,15 @@ The shared CodeBlock now renders Java excerpts, JSON success and problem respons
 - **Commands.** `npm.cmd install --package-lock-only --save-exact --strict-peer-deps` with the four pinned Shiki packages, `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck`, and `npm.cmd run build` each exited **0**. `.\mvnw.cmd -o -B -ntp test` exited **0** with **82 tests**, zero failures, errors or skips. The temporary preview and demo processes were stopped after verification.
 
 Phase 6 remains open for the network-disconnected part of AC12. The Phase 6 Maven advisory findings and public deployment blockers above remain on record.
+
+
+## Phase 7.1 · Security assessment · 2026-12-01
+
+- [x] Confirmed clean approved base `0863f2f`, preserved its local fallback and isolated changes on `codex/phase-7-1-security-audit`.
+- [x] Recorded resolved Maven trees, packaged runtime inventory, test scope, npm lockfile inventory and two CycloneDX SBOMs. Audited with OSV, npm and vendor records. OSV returned 21 Maven advisories before remediation and two Spring MVC matches afterward. npm reported zero.
+- [x] Upgraded the Tomcat, Jackson and Log4j dependency families and added demo JSON parser limits. Spring Boot 3.5.16 still needs a supported upgrade path for public use.
+- [x] `mvnw.cmd -B clean verify` exited 0 with 86 tests, including all 82 existing cases. The four focused parser cases passed with exit 0. `npm.cmd ci`, `npm.cmd audit --json`, `npm.cmd run typecheck` and `npm.cmd run build` exited 0.
+- [x] Loopback browser smoke verified live health, REST rejection and safe highlighting, transaction partial commit and rollback, and JPA SELECT evidence with matching DTOs.
+- [ ] Keep AC12 open for physical network disconnection. Public deployment remains deferred pending the supported backend baseline, patched JDK/build toolchain, verified ingress and anonymous session isolation.
+
+[Read the security assessment and reproduction commands](docs/07-security-audit.md).

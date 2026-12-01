@@ -72,3 +72,10 @@ Request Journey echoes accepted values in memory. The demo mapper accepts actual
 Use one shared fetch helper that retains the observed HTTP status, headers and raw body. Each page owns its experiment state and aborts its browser request on unmount. A client abort does not undo a transaction that the backend already accepted. Clear an earlier transaction result as soon as a new action starts. If a mutation fails, require a fresh snapshot or reset before another run.
 
 The real catalog controls experiment links. Direct React routes remain available to explain the lab and show connection errors when the backend is unreachable. The Vite proxy remains the local path to the backend. Checked-in excerpts are imported as text and verified against their labeled Java methods.
+
+
+## D13 · Phase 7.1 security patch baseline
+
+On the dedicated security branch, use Spring Boot's family-level version properties for embedded Tomcat 10.1.62, Jackson BOM 2.21.7 and Log4j 2.25.5. Spring Boot 3.5.16 remains the parent. Bound JSON parser work on the demo ObjectMapper before validation and preserve its existing parse-rejection response. See the [security assessment](docs/07-security-audit.md) for the resolved artifacts, vendor advisories, remaining risks and regression evidence.
+
+The approved local fallback remains on main. Recommend evaluating a supported Boot 4.1 maintenance release after explicit migration approval. Enterprise Boot 3.5 is an alternative if the owner has artifact access and ongoing support. Public hosting requires separate approval, patched toolchains, verified ingress controls and anonymous session isolation.

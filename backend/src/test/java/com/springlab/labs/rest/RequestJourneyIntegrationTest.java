@@ -79,6 +79,22 @@ class RequestJourneyIntegrationTest {
         showEvidence("malformed", response);
     }
 
+    @ParameterizedTest
+    @MethodSource("oversizedBodies")
+    void boundsJsonParsingBeforeInvokingTheController(String input) {
+        assertReadProblem(post(input));
+        assertAccepted(post(VALID), 1, 2, "Demo");
+    }
+
+    static Stream<String> oversizedBodies() {
+        String orderWithExtraField = VALID.substring(0, VALID.length() - 1) + ",\"extra\":";
+        return Stream.of(
+                " ".repeat(32_768) + VALID,
+                orderWithExtraField + "[".repeat(20) + "0" + "]".repeat(20) + "}",
+                orderWithExtraField + "[" + "0,".repeat(512) + "0]}",
+                order(1, 2, "X".repeat(2_048)));
+    }
+
     @Test
     void acceptsProductAndQuantityBoundsAndEightyCharacterNames() {
         assertAccepted(post(order(1, 1, "A")), 1, 1, "A");

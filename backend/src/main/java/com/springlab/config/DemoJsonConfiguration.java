@@ -1,5 +1,6 @@
 package com.springlab.config;
 
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.cfg.CoercionAction;
 import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
@@ -18,6 +19,15 @@ class DemoJsonConfiguration {
             builder.featuresToEnable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS,
                     DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
             builder.postConfigurer(mapper -> {
+                // Bound parser work before DTO validation, including input in ignored properties.
+                mapper.getFactory().setStreamReadConstraints(StreamReadConstraints.builder()
+                        .maxDocumentLength(16_384)
+                        .maxTokenCount(512)
+                        .maxNestingDepth(16)
+                        .maxNameLength(128)
+                        .maxStringLength(512)
+                        .maxNumberLength(64)
+                        .build());
                 mapper.coercionConfigFor(LogicalType.Integer)
                         .setCoercion(CoercionInputShape.String, CoercionAction.Fail)
                         .setCoercion(CoercionInputShape.EmptyString, CoercionAction.Fail)
