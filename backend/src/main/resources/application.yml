@@ -27,3 +27,5 @@ management:
     health:
       access: read-only
       show-details: never
+      probes:
+        enabled: false

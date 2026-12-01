@@ -274,3 +274,14 @@ Phase 6 remains open for the network-disconnected part of AC12. The Phase 6 Mave
 - [ ] Keep AC12 open for physical network disconnection. Public deployment remains deferred pending the supported backend baseline, patched JDK/build toolchain, verified ingress and anonymous session isolation.
 
 [Read the security assessment and reproduction commands](docs/07-security-audit.md).
+
+## Phase 7.1.1 · Supported backend migration · 2026-12-01
+
+- [x] Branched from the accepted audit commit `c6c9c63`. Main remains at `0863f2f`.
+- [x] Migrated to Spring Boot 4.1.3 with native Jackson 3.1.9, Tomcat 11.0.29, Hibernate 7.4.15.Final and H2 2.4.240.
+- [x] `mvnw.cmd -B -ntp clean verify` exited 0. All 86 tests passed. Live packaged startup, default gating, ready health, restart and deterministic seed checks passed.
+- [x] `npm.cmd ci`, `npm.cmd audit --json`, `npm.cmd run typecheck` and `npm.cmd run build` exited 0. Production browser smoke passed all three labs and Java, JSON and SQL highlighting. All six excerpts match the sources.
+- [x] OSV scanned 122 Maven coordinates including all 78 nested JARs and reported zero matches. npm reported zero. Vendor-only risks and local Java/Node patch gaps remain documented.
+- [ ] Keep AC12 open for the network-disconnected rehearsal. Public deployment awaits verified platform controls and anonymous sandbox isolation.
+
+[Read the migration report and exact verification commands](docs/08-spring-boot-migration.md).

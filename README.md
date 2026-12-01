@@ -8,7 +8,7 @@ SpringLab là phòng thí nghiệm Spring Boot cho sinh viên, giảng viên và
 
 ## Kiến trúc
 
-Trình duyệt chạy React 19, TypeScript và Tailwind CSS qua Vite 8 tại [127.0.0.1:5173](http://127.0.0.1:5173/). Vite forward các đường dẫn tương đối `/api` và `/actuator/health` đến Spring Boot 3.5.16 tại [127.0.0.1:8080](http://127.0.0.1:8080/). Backend dùng Spring MVC, Bean Validation, Spring Data JPA, Hibernate, Actuator và H2 in-memory. Maven Wrapper dùng Maven 3.9.16.
+Trình duyệt chạy React 19, TypeScript và Tailwind CSS qua Vite 8 tại [127.0.0.1:5173](http://127.0.0.1:5173/). Vite forward các đường dẫn tương đối `/api` và `/actuator/health` đến Spring Boot 4.1.3 tại [127.0.0.1:8080](http://127.0.0.1:8080/). Backend dùng Spring MVC, Bean Validation, Spring Data JPA, Hibernate, Actuator và H2 in-memory. Maven Wrapper dùng Maven 3.9.16.
 
 ## Chuẩn bị trên Windows
 
@@ -68,7 +68,7 @@ $env:npm_config_offline = 'true'
 npm.cmd run dev
 ```
 
-Đã chạy cả ba bài với quy trình dùng cache. Lượt diễn tập khi máy thực sự ngắt kết nối mạng còn mở. Hãy giữ nguyên các gói đã cài trước buổi seminar. UI dùng font hệ thống và tài nguyên local.
+Quy trình dùng cache đã được kiểm tra trên bản dự phòng Spring Boot 3. Lượt diễn tập khi máy thực sự ngắt kết nối mạng còn mở. Hãy giữ nguyên các gói đã cài trước buổi seminar. UI dùng font hệ thống và tài nguyên local.
 
 ## Kịch bản seminar trong năm phút
 
@@ -82,6 +82,6 @@ npm.cmd run dev
 
 `LOCAL_DEMO` là sandbox giao dịch chia sẻ trong một JVM trên laptop. Nhấn **Đặt lại số dư** để khôi phục tài khoản trước một lần demo. Khởi động lại backend tạo mới H2 và khôi phục toàn bộ dữ liệu seed. Bean Explorer, Security Arena và AI Backend Doctor vẫn ở trạng thái **Coming soon**.
 
-Bản hiện tại phục vụ trên loopback. Public hosting chưa được phê duyệt. Trước khi mở public cần xử lý các cảnh báo dependency, xác minh một phiên bản Spring Boot được hỗ trợ, kiểm tra production routing và hoàn tất cô lập sandbox cho các phiên ẩn danh. [Thông báo hỗ trợ Spring Boot 3.5.16](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/) · [Đề xuất triển khai seminar](docs/06-seminar-deployment.md)
+Bản hiện tại phục vụ trên loopback. Khi khởi động profile demo, health có thể trả 503 cho đến khi seed hoàn tất rồi trả 200. Bản dự phòng Spring Boot 3 vẫn ở main (0863f2f) và nhánh audit (c6c9c63). Public hosting cần xác minh bản vá Java và Node, production routing, giới hạn tài nguyên và cô lập sandbox cho các phiên ẩn danh. [Báo cáo migration](docs/08-spring-boot-migration.md) · [Đề xuất triển khai seminar](docs/06-seminar-deployment.md)
 
 Xem [bằng chứng triển khai](IMPLEMENTATION_STATUS.md) và [tiêu chí nghiệm thu](docs/05-acceptance-and-delivery.md).

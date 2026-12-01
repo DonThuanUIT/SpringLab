@@ -120,3 +120,7 @@ Migration effort is moderate and centered on a few sensitive integration boundar
 2. Approve anonymous session and deployment work separately. Public transaction runs need server-issued scoped session cookies, ownership checks, expiry and bounded capacity. Verify CSRF for mutations, same-origin routing or a tightly restricted CORS policy, and tests for simultaneous users. A public build must not reuse the `LOCAL_DEMO` account state.
 3. Verify the Vibe Host Java/Maven build and runtime contract, resource allocation, trusted forwarding headers, TLS and same-origin static ingress before provisioning or publication. Specify request-byte, rate, concurrency and time limits, immutable production assets, security headers, and health-only management routing. Keep Tomcat clustering, H2 console and verbose diagnostics disabled. Rerun application, dependency and protocol-level defensive checks on an authorized private environment. [Seminar deployment proposal](06-seminar-deployment.md)
 4. Schedule the physical network-disconnected rehearsal for AC12. The approved loopback fallback stays available for the seminar.
+
+## Phase 7.1.1 follow-up
+
+This assessment records the accepted Boot 3.5 audit baseline. The isolated Boot 4.1.3 migration moves beyond the two Spring MVC matches and uses Tomcat 11.0.29 with native Jackson 3.1.9. The final packaged scan returned zero OSV matches. The vendor exception for Tomcat TLS-PSK clustering, toolchain patch status and pending hosting prerequisites remain documented in the [migration report](08-spring-boot-migration.md).

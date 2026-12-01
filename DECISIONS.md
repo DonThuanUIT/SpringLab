@@ -79,3 +79,7 @@ The real catalog controls experiment links. Direct React routes remain available
 On the dedicated security branch, use Spring Boot's family-level version properties for embedded Tomcat 10.1.62, Jackson BOM 2.21.7 and Log4j 2.25.5. Spring Boot 3.5.16 remains the parent. Bound JSON parser work on the demo ObjectMapper before validation and preserve its existing parse-rejection response. See the [security assessment](docs/07-security-audit.md) for the resolved artifacts, vendor advisories, remaining risks and regression evidence.
 
 The approved local fallback remains on main. Recommend evaluating a supported Boot 4.1 maintenance release after explicit migration approval. Enterprise Boot 3.5 is an alternative if the owner has artifact access and ongoing support. Public hosting requires separate approval, patched toolchains, verified ingress controls and anonymous session isolation.
+
+## D14 · Supported Boot 4.1 baseline on the migration branch
+
+Use Spring Boot 4.1.3, Framework 7.0.11, Servlet 6.1, Hibernate 7.4.15.Final, H2 2.4.240 and native Jackson 3. Keep coordinated Tomcat 11.0.29 and Jackson BOM 3.1.9 patches. Use the Boot-managed Log4j 2.25.5 family. The demo health endpoint now includes readiness during seeding. Preserve the two Boot 3 refs and the original P0 specifications. See the [migration report](docs/08-spring-boot-migration.md) for the owner-authorized scope and verification.
