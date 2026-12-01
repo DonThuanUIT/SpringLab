@@ -74,6 +74,17 @@ Build frontend theo lệnh ở trên. Từ thư mục `backend/` trong PowerShel
 
 Mở [SpringLab trên loopback](http://127.0.0.1:8183/). JAR phục vụ cả giao diện, API và health qua một cổng. Dùng profile `seminar,bundled` với origin HTTPS thật khi triển khai; cấu hình Vibe Host vẫn cần xác minh. [Hướng dẫn triển khai và danh sách cần xác nhận](docs/10-vibe-host-deployment.md)
 
+## Seminar tự host qua Cloudflare Tunnel
+
+Vibe Host đang tạm dừng do trình build chọn riêng thư mục backend. Phương án seminar dùng JAR gộp trên máy trình bày và Cloudflare Tunnel sau khi chủ dự án xác nhận quyền truy cập. Dùng PowerShell 7.4+, cấu hình `JAVA_HOME`, build JAR ở trên rồi chạy:
+
+```powershell
+pwsh -NoProfile -File .\scripts\start-seminar.ps1 -Mode Local
+pwsh -NoProfile -File .\scripts\stop-seminar.ps1
+```
+
+`Local` chạy trên loopback và hỏi mã tham gia qua lời nhắc ẩn. Dùng Named Tunnel có Cloudflare Access cho buổi diễn tập riêng. [Hướng dẫn cài đặt, chạy tunnel và kiểm tra truy cập](docs/11-cloudflare-tunnel-deployment.md)
+
 ## Chạy bằng dependencies đã cài
 
 Giữ JAR đã build và `frontend/node_modules` trên laptop. Chạy JAR như trên để khởi động backend mà không gọi Maven. Nếu muốn khởi động từ mã nguồn đã có cache, dùng terminal backend với JDK 21 đã thiết lập:

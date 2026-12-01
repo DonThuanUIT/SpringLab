@@ -91,3 +91,7 @@ Keep `demo` and the default profile semantics. Explicit `seminar` activation req
 ## D16 · Single-JAR production candidate
 
 Use an opt-in `-Pbundle-ui` build and `seminar,bundled` runtime profiles for the verified same-origin candidate. Build the Vite assets from the lockfile first. Spring serves the four known browser routes and fingerprinted static assets. Leave API failures to the backend. Keep the accepted Spring Boot 4.1.3 dependency graph and use patched Java 21 and Node 24 build/runtime tools. Require Linux ZIP extraction and checksum tools for the existing wrapper. Keep one backend JVM until the in-memory ownership model changes. The native Vibe Host flow is conditional on private API routing and a production static server. Keep the candidate local until runtime, routing, quota, certificate and auto-deploy settings are verified and deployment is authorized. [Runbook](docs/10-vibe-host-deployment.md)
+
+## D17 · Self-hosted seminar ingress
+
+Pause Vibe Host after its backend-only Nixpacks selections. Keep the verified application and Docker build intact. Use one packaged JVM on loopback behind an owner-approved Cloudflare Tunnel. Prefer an access-controlled Named Tunnel with an authenticated readiness probe. Quick Tunnel requires explicit public-test approval. Keep local rehearsal independent of the connector. Neither tunnel mode weakens the seminar profile or forwards trust to request headers. [Deployment runbook](docs/11-cloudflare-tunnel-deployment.md)
