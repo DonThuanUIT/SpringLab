@@ -10,16 +10,18 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.springlab.labs.jpa.JpaQueryService.DepartmentData;
 import com.springlab.labs.jpa.JpaQueryService.EmployeeData;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 
 @ActiveProfiles("demo")
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:springlab-jpa-test;DB_CLOSE_DELAY=-1")
 class JpaRaceIntegrationTest {
@@ -177,8 +180,8 @@ class JpaRaceIntegrationTest {
 
     @Test
     void bothStrategyCallsUseDistinctReadOnlyPersistenceContexts() {
-        AtomicReference<EntityManagerHolder> naiveContext = new AtomicReference<>();
-        AtomicReference<EntityManagerHolder> optimizedContext = new AtomicReference<>();
+        AtomicReference<PersistenceContext> naiveContext = new AtomicReference<>();
+        AtomicReference<PersistenceContext> optimizedContext = new AtomicReference<>();
         doAnswer(invocation -> {
             naiveContext.set(readOnlyContext());
             return invocation.callRealMethod();
@@ -190,14 +193,22 @@ class JpaRaceIntegrationTest {
 
         assertComparison(compare(10), 10);
         assertThat(naiveContext.get()).isNotNull();
-        assertThat(optimizedContext.get()).isNotNull().isNotSameAs(naiveContext.get());
-        assertThat(optimizedContext.get().getEntityManager()).isNotSameAs(naiveContext.get().getEntityManager());
+        assertThat(optimizedContext.get()).isNotNull();
+        assertThat(optimizedContext.get().holder()).isNotSameAs(naiveContext.get().holder());
+        assertThat(optimizedContext.get().entityManager()).isNotSameAs(naiveContext.get().entityManager());
     }
 
-    private EntityManagerHolder readOnlyContext() {
+    private PersistenceContext readOnlyContext() {
         assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isTrue();
         assertThat(TransactionSynchronizationManager.isCurrentTransactionReadOnly()).isTrue();
-        return (EntityManagerHolder) TransactionSynchronizationManager.getResource(entityManagerFactory);
+        EntityManagerHolder holder = (EntityManagerHolder)
+                TransactionSynchronizationManager.getResource(entityManagerFactory);
+        assertThat(holder).isNotNull();
+        // Spring Framework 7 releases the EntityManager from the holder during cleanup.
+        return new PersistenceContext(holder, holder.getEntityManager());
+    }
+
+    private record PersistenceContext(EntityManagerHolder holder, EntityManager entityManager) {
     }
 
     private void assertDataset() {

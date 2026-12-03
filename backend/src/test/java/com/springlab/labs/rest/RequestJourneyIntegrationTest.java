@@ -8,10 +8,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.core.json.JsonWriteFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.json.JsonWriteFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectWriter;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -19,7 +19,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -36,6 +37,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
 @ActiveProfiles("demo")
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:springlab-rest-test;DB_CLOSE_DELAY=-1")
 class RequestJourneyIntegrationTest {
@@ -79,6 +81,22 @@ class RequestJourneyIntegrationTest {
         showEvidence("malformed", response);
     }
 
+    @ParameterizedTest
+    @MethodSource("oversizedBodies")
+    void boundsJsonParsingBeforeInvokingTheController(String input) {
+        assertReadProblem(post(input));
+        assertAccepted(post(VALID), 1, 2, "Demo");
+    }
+
+    static Stream<String> oversizedBodies() {
+        String orderWithExtraField = VALID.substring(0, VALID.length() - 1) + ",\"extra\":";
+        return Stream.of(
+                " ".repeat(32_768) + VALID,
+                orderWithExtraField + "[".repeat(20) + "0" + "]".repeat(20) + "}",
+                orderWithExtraField + "[" + "0,".repeat(512) + "0]}",
+                order(1, 2, "X".repeat(2_048)));
+    }
+
     @Test
     void acceptsProductAndQuantityBoundsAndEightyCharacterNames() {
         assertAccepted(post(order(1, 1, "A")), 1, 1, "A");
@@ -114,7 +132,7 @@ class RequestJourneyIntegrationTest {
     void reportsAllRequiredFieldErrors() {
         JsonNode problem = assertValidationProblem(post("{}"), "productId");
         Set<String> fields = new HashSet<>();
-        problem.path("errors").fieldNames().forEachRemaining(fields::add);
+        fields.addAll(problem.path("errors").propertyNames());
         assertThat(fields).containsExactlyInAnyOrder("productId", "quantity", "customerName");
     }
 

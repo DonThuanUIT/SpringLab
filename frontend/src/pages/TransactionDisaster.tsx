@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Events, LabHeader, Meta, Notice, Panel, RequestError, Source } from '../components/LabUi';
 import { jsonPost, useRequest } from '../services/api';
+import { LabSession } from '../services/session';
 import independentCode from '../excerpts/IndependentWriteService.txt?raw';
 import atomicCode from '../excerpts/AtomicTransferService.txt?raw';
 
@@ -21,6 +22,7 @@ const descriptions: Record<Outcome, { tone: 'danger' | 'success'; detail: string
 };
 
 export function TransactionDisaster() {
+  const session = useContext(LabSession);
   const [mode, setMode] = useState<Mode>('INDEPENDENT');
   const [fault, setFault] = useState(true);
   const { run, pending, reply } = useRequest<Snapshot | Transfer>();
@@ -37,7 +39,7 @@ export function TransactionDisaster() {
       scenario="Hệ thống chuyển tiền mẫu gặp lỗi ngay sau debit. Hai cách đặt transaction boundary có thể tạo ra hai trạng thái khác nhau." />
     <div className="lab-grid">
       <Panel title="Điều khiển giao dịch">
-        <p className="context-note">Dữ liệu mô phỏng, DB thật. Phạm vi hiện tại <code>LOCAL_DEMO</code>.</p>
+        <p className="context-note">Dữ liệu mô phỏng, DB thật. {session.mode === 'seminar' ? 'Số dư thuộc phiên ẩn danh này.' : <>Phạm vi hiện tại <code>LOCAL_DEMO</code>.</>}</p>
         <fieldset disabled={pending}>
           <legend className="field-label">Transaction boundary</legend>
           <div className="choices">

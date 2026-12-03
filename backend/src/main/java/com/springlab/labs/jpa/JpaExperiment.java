@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import com.springlab.labs.jpa.JpaQueryService.DepartmentData;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class JpaExperiment {
     private static final Logger log = LoggerFactory.getLogger(JpaExperiment.class);
 

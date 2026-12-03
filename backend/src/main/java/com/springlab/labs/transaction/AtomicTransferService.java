@@ -11,7 +11,7 @@ import static com.springlab.labs.transaction.TransactionResult.Stage.DEBIT_FLUSH
 import static com.springlab.labs.transaction.TransactionResult.Stage.INJECTED_FAILURE;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class AtomicTransferService {
     private final AccountStore accounts;
 

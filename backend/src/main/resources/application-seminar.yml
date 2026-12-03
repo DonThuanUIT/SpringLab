@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:springlab;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate.cache.use_second_level_cache: false
+      hibernate.cache.use_query_cache: false
+      hibernate.default_batch_fetch_size: 0
+      hibernate.use_sql_comments: false
+  servlet:
+    multipart:
+      enabled: false
+server:
+  forward-headers-strategy: none
+  tomcat:
+    connection-timeout: 10s
+    keep-alive-timeout: 10s
+    max-connections: 100
+    accept-count: 32
+    threads:
+      max: 24
+      min-spare: 4
+management:
+  health:
+    readinessstate:
+      enabled: true

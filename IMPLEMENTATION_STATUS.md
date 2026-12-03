@@ -262,3 +262,97 @@ The shared CodeBlock now renders Java excerpts, JSON success and problem respons
 - **Commands.** `npm.cmd install --package-lock-only --save-exact --strict-peer-deps` with the four pinned Shiki packages, `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck`, and `npm.cmd run build` each exited **0**. `.\mvnw.cmd -o -B -ntp test` exited **0** with **82 tests**, zero failures, errors or skips. The temporary preview and demo processes were stopped after verification.
 
 Phase 6 remains open for the network-disconnected part of AC12. The Phase 6 Maven advisory findings and public deployment blockers above remain on record.
+
+
+## Phase 7.1 · Security assessment · 2026-12-01
+
+- [x] Confirmed clean approved base `0863f2f`, preserved its local fallback and isolated changes on `codex/phase-7-1-security-audit`.
+- [x] Recorded resolved Maven trees, packaged runtime inventory, test scope, npm lockfile inventory and two CycloneDX SBOMs. Audited with OSV, npm and vendor records. OSV returned 21 Maven advisories before remediation and two Spring MVC matches afterward. npm reported zero.
+- [x] Upgraded the Tomcat, Jackson and Log4j dependency families and added demo JSON parser limits. Spring Boot 3.5.16 still needs a supported upgrade path for public use.
+- [x] `mvnw.cmd -B clean verify` exited 0 with 86 tests, including all 82 existing cases. The four focused parser cases passed with exit 0. `npm.cmd ci`, `npm.cmd audit --json`, `npm.cmd run typecheck` and `npm.cmd run build` exited 0.
+- [x] Loopback browser smoke verified live health, REST rejection and safe highlighting, transaction partial commit and rollback, and JPA SELECT evidence with matching DTOs.
+- [ ] Keep AC12 open for physical network disconnection. Public deployment remains deferred pending the supported backend baseline, patched JDK/build toolchain, verified ingress and anonymous session isolation.
+
+[Read the security assessment and reproduction commands](docs/07-security-audit.md).
+
+## Phase 7.1.1 · Supported backend migration · 2026-12-01
+
+- [x] Branched from the accepted audit commit `c6c9c63`. Main remains at `0863f2f`.
+- [x] Migrated to Spring Boot 4.1.3 with native Jackson 3.1.9, Tomcat 11.0.29, Hibernate 7.4.15.Final and H2 2.4.240.
+- [x] `mvnw.cmd -B -ntp clean verify` exited 0. All 86 tests passed. Live packaged startup, default gating, ready health, restart and deterministic seed checks passed.
+- [x] `npm.cmd ci`, `npm.cmd audit --json`, `npm.cmd run typecheck` and `npm.cmd run build` exited 0. Production browser smoke passed all three labs and Java, JSON and SQL highlighting. All six excerpts match the sources.
+- [x] OSV scanned 122 Maven coordinates including all 78 nested JARs and reported zero matches. npm reported zero. Vendor-only risks and local Java/Node patch gaps remain documented.
+- [ ] Keep AC12 open for the network-disconnected rehearsal. Public deployment awaits verified platform controls and anonymous sandbox isolation.
+
+[Read the migration report and exact verification commands](docs/08-spring-boot-migration.md).
+
+## Phase 7.2 · Anonymous seminar sessions · 2026-12-01
+
+- [x] Added an explicitly configured seminar profile and session isolation. Preserved existing demo, default gating, transaction semantics and the shared JPA dataset.
+- [x] `mvnw.cmd -B -ntp clean verify` exited 0 with 95 tests, including all 86 existing cases. The focused `SeminarIntegrationTest` run exited 0 with nine cases. It verified real HTTP isolation, expiry, cleanup, capacity and security controls.
+- [x] `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck`, and `npm.cmd run build` exited 0. Browser smoke covered all three labs, highlighting, 390 px layout and reconnect after restart without replay.
+- [x] Packaged loopback rehearsal used two isolated cookie jars and measured a six-visitor burst. All 156 burst requests succeeded. Peak sampled JVM working set was 375.14 MiB. Hosted capacity remains unverified.
+- [ ] Keep AC12 open until a physically disconnected rehearsal. Public deployment still requires an approved platform rehearsal and verified ingress and runtime controls.
+
+[Read the Phase 7.2 operating and verification notes](docs/09-anonymous-sandbox.md).
+
+## Phase 7.3 · Production candidate · 2026-12-01
+
+- [x] Prepare and commit one-JAR, same-origin candidate on `codex/phase-7-3-production-readiness` from `7ac4725`. Exact candidate `cc078e2459a6df8ba128a23351b15b36011dd184`. Existing branch tips preserved.
+- [x] Verify clean frontend and backend builds, Maven Wrapper Linux download/checksum and permissions, runtime dependencies, packaged browser smoke, and actual local TLS.
+- [ ] Verify authenticated Vibe Host settings and GitHub App auto-deploy scopes. Project provisioning, private ingress rehearsal and hosted TLS require later authorization.
+- [ ] Complete the physically network-disconnected rehearsal for AC12.
+
+### Build and test commands
+
+- Windows, `frontend/`: `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck`, and `npm.cmd run build`. Each exited 0. Clean install added 88 packages. Audit reported zero vulnerabilities. The lockfile stayed unchanged.
+- Windows, `backend/`: `.\mvnw.cmd -version`, `.\mvnw.cmd -B -ntp -Pbundle-ui clean verify`, and `.\mvnw.cmd -B -ntp -Pbundle-ui dependency:tree '-DoutputType=json' '-DoutputFile=target/phase73-dependencies.json'`. Each exited 0. The clean verification ran 95 tests with zero failures, errors or skips.
+- Linux: extracted a Git archive of the candidate backend into a disposable official Temurin Linux image, with the built frontend assets copied into the sibling directory. `git ls-tree HEAD backend/mvnw` showed mode `100755`. Shell checks verified executable archive permissions and no CR in the script or wrapper properties. With `unzip` and `sha256sum` present, `MVNW_VERBOSE=true ./mvnw -version` downloaded and verified Maven 3.9.16 and `./mvnw -B -ntp -Pbundle-ui clean verify` passed all 95 tests with zero failures, errors or skips. Overall exit 0. The early run without `unzip` failed the ZIP checksum because the wrapper selected a tarball. Another early run caught CRLF conversion of wrapper properties during a Windows Git export. The final archive passed after explicitly enforcing LF.
+- Patched toolchains used Temurin 21.0.13.1+2, Node 24.23.0 (npm 11.21.3), Maven Wrapper 3.3.4 and Maven 3.9.16. Vendor ZIP checksums matched. An OSV exact-version inventory of the 78 JAR runtime coordinates and comparison of seven packaged frontend files with `frontend/dist` succeeded, with zero matches. Runtime inventory and checksums are recorded in [audit evidence](docs/10-runtime-audit.json).
+
+### Packaged application and browser evidence
+
+- Local browser command from the repository root, using the patched Java executable: `java -XX:ActiveProcessorCount=1 -Xms128m -Xmx384m -jar backend/target/springlab-0.1.0.jar --spring.profiles.active=seminar,bundled --server.address=127.0.0.1 --server.port=8183 --springlab.seminar.local-http=true --springlab.seminar.origin=http://127.0.0.1:8183`. The app served `http://127.0.0.1:8183/` and health returned 200 UP. Browser startup, catalog, REST deep-link refresh and admission worked. Valid and malformed REST returned 200 and 400 with observed trace stages. Independent partial commit yielded 500,000/1,000,000 VND. Atomic rollback restored the seeded baseline. The successful atomic transfer yielded 500,000/1,500,000 VND and reset yielded 1,000,000/1,000,000 VND. At 100 departments the browser showed 101 vs 1 SELECT and matching DTOs. Mobile layout and SQL/Java/JSON highlighting rendered from six same-origin assets. After restart the next experiment prompted explicit reconnect, and both account balances were seeded again.
+- Actual local HTTPS at `https://localhost:8443` used the same packaged JAR, `seminar,bundled`, explicit HTTPS origin, loopback bind and a temporary JDK-generated localhost certificate trusted by the test client. A bounded Python HTTP check exited 0. It verified four exact SPA routes, six static assets, health 200 UP, non-HTML API errors, hidden Actuator siblings and H2 console, secure host-only cookie flags, exact Origin, CSRF and admission-code enforcement, oversized body rejection, two isolated visitor balances, all three experiments, and fresh state after explicit reconnect. Sampled cookie IDs, CSRF tokens and test secrets were absent from the captured app log. Missing origin and missing seminar profile each caused startup to exit 1 as expected. Default and demo startup and route gating passed.
+- Eight local JPA requests from two HTTPS workers returned zero errors, with 10.375 s total and maximum returned response time 2.125 s. The browser JVM peaked near 284 MiB working set. These checks establish local operation only. Begin a private pilot with one JVM, approximately 1 vCPU and 1 GiB if confirmed, and at most two simultaneous expensive experiments. Establish hosted limits with staged measurements.
+
+See the [deployment runbook](docs/10-vibe-host-deployment.md) for exact startup, account checks, pilot limits, release approval and rollback. The packaged candidate stays local. Hosted logistics and the offline gate remain open.
+
+## Phase 8.1.1 · Vibe Host compatibility hotfix · 2026-12-01
+
+- [x] Preserved `main`, `release`, and all approved fallback branch tips. Worked on `codex/phase-8-1-1-hosting-hotfix`, based on `555ad522`.
+- [x] Reproduced the Maven Wrapper checksum error in a fresh Linux container without `unzip`. The wrapper fetched the official tarball and rejected its digest against the ZIP pin. Both freshly downloaded archives passed independently published Apache SHA-512 checks. Installing `unzip` made the unmodified wrapper verify the ZIP and run Maven 3.9.16. Provider's actual downloaded bytes, mirror and proxy settings remain unverified.
+- [x] Added the root Dockerfile and a build-context allowlist. No application or dependency source changed. Build steps used digest-pinned Node 24.23.0 with npm 11.21.3, Temurin 21.0.13.1+2, and Maven Wrapper 3.3.4.
+- [ ] Obtain provider confirmation of custom Dockerfile support at root, JDK and Node patch support for any fallback, one-service deployment, internal port, probe, masked runtime secrets, build limits, resource quotas, access-controlled TLS and deployment automation. No automatic push or deploy.
+- [ ] Complete the physically network-disconnected rehearsal for AC12.
+
+### Local verification
+
+- Clean Git tar context on Docker Desktop Linux/amd64, executed with `docker build --platform linux/amd64 --no-cache --progress=plain -t springlab:phase-8-1-1 -`. Exit 0. `npm ci --strict-peer-deps`, `npm run typecheck`, `npm run build`, `./mvnw --version`, and `./mvnw -B -ntp -Pbundle-ui clean verify` completed. **95 backend tests passed** with zero failures, errors or skips.
+- Image ID `sha256:fdb122224021c35b29600a36c2391a26ffed87d4b3750493bcd729144af8adce`. Docker inspect reported 533,438,148 bytes, and the image export was 157,208,576 bytes. Docker exec confirmed UID 10001, Temurin 21.0.13.1 and absence of Node, Maven, javac and the build directory. The executable artifact SHA-256 was `a034002583225072fb9c03522f01f0db4483879257f600a94f034221f5a973f1`. Its 78 runtime JARs matched the approved inventory. All seven packaged frontend files had byte-identical digests to Phase 7.3.
+- An HTTPS client with a trusted temporary test certificate ran against `https://localhost:8443`, forwarded only from loopback to container port 8080. Exit 0. Real health returned HTTP 200 UP. Catalog, four browser routes, six static assets, and non-HTML errors matched the contract. Request Journey returned 200 and malformed JSON 400 with actual traces. Transaction Disaster showed partial commit, rollback, successful commit, reset and independent balances. JPA returned 11/51/101 versus 1 SELECT and matching canonical DTOs. The client verified secure host-only cookies, origin and CSRF enforcement, body limit, health-only exposure and absence of sampled secrets in logs. A real `docker restart` invalidated stale sessions and explicit reconnect reseeded the visitor. A separate start without the configured origin exited 1. The post-exercise memory sample was 292.6 MiB with a 1 GiB cap and one CPU allocation. No fresh visual browser smoke was recorded for the image.
+- `npm audit --json` in the pinned Node build image exited 0 with no findings. A current OSV batch for the 78 identical Maven runtime coordinates returned no matches. Trivy 0.76.2 scanned the exported image offline with current OS and Java databases. Exit 0. It reported zero JAR findings and 57 medium plus 15 low Ubuntu 24.04 package findings, with zero high or critical findings and no listed fixed versions in that database. Review upstream image updates and repeat both audits before a hosted rollout. The existing vendor advisory review in the runbook still applies.
+
+[Deployment runbook and owner gates](docs/10-vibe-host-deployment.md)
+
+## Phase 8.2 · Self-hosted seminar preparation · 2026-12-01
+
+- [x] Branch `codex/phase-8-2-cloudflare-tunnel` starts at `4d70572f153639220719e63aefafc43780e9dfe7`. `git ls-remote --heads origin` showed remote `release` at `d76a28710fff40c5a3f2af328a996e0e3ce2c7c1`, while the local release stayed at `555ad522`. Fetched only the observed commit object with `--no-tags --no-write-fetch-head`. Its merge parents were the approved release and hotfix. Both it and the hotfix have the same Git tree `fd78a69a82d760d9836f1f2efcdca3c499d39e3e`, and `git diff --exit-code 4d70572 d76a2871` exited 0 with no output.
+- [x] Portable Temurin 21.0.13.1+2, Node 24.23.0, npm 11.21.3, PowerShell 7.6.9, Maven Wrapper 3.3.4 and Maven 3.9.16. Rechecked the Java and Node archive SHA-256 values against the approved archive checksums. Maven ZIP SHA-256 remained `5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce`. Windows 11 reported 8 cores, 12 logical processors, about 15.6 GiB RAM visible and 7.3 GiB available when checked. Port 8080 was available before launch.
+- [x] `cloudflared.exe` was absent from PATH. The official portable Windows x64 release reported 2026.11.2 and matched its published SHA-256 `555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113`. Only its version and offline Named ingress configuration validation were run. Both documented Cloudflare region names resolved and accepted outbound TCP/7844. No live connector, edge HTTPS, UDP transport or external access was verified.
+- [x] In `frontend/`, `npm.cmd ci --strict-peer-deps`, `npm.cmd audit --json`, `npm.cmd run typecheck` and `npm.cmd run build` all exited 0. Audit returned zero vulnerabilities. In `backend/`, `.\mvnw.cmd --version` and `.\mvnw.cmd -B -ntp -Pbundle-ui clean verify` exited 0. **95 tests passed** with zero failures, errors or skips. The executable `backend/target/springlab-0.1.0.jar` was 56,755,858 bytes, SHA-256 `e001077d8ff5c19ac0418a02eb5a0f115d354f46988d715a2a541d177b8e46ce`. Its seven frontend files matched the new `dist/` and the approved baseline hashes.
+- [x] `start-seminar.ps1 -Mode Local` reached HTTP 200 `{"status":"UP"}` with the JVM owning the sole `127.0.0.1:8080` listener. The browser opened a REST deep link, admitted a visitor, rendered success and malformed-JSON traces, ran the independent partial commit, measured JPA 101 vs 1 SELECT at 100 departments with equal DTOs, and reloaded the JPA route. Java and JSON panels showed 8 and 4 token colors in the browser, and SQL samples showed 4.
+- [x] Local TLS was tested separately with the production cookie mode and a temporary certificate trusted only by the test client. It verified actual secure cookies, origin and CSRF enforcement, two independent balances, all transaction outcomes, JPA 11/51/101 vs 1 with equal DTOs, health-only access, oversized body rejection, safe logs, and explicit reconnect after restart. This was direct loopback HTTPS, with exit 0.
+- [x] Verified launcher shutdown on both tested ports, no-op shutdown with no record, rejection of occupied ports and unapproved public Quick mode, rejection of an invalid Named origin, and protection against a stale PID record that referenced a real unrelated process. A short three-second idle run expired two independent visitors and required explicit reconnect. An early failed JVM launch cleaned up its state. The synthetic participation code was absent from the launcher logs. No generated URL, credential, certificate or runtime state was added to Git.
+- [ ] Owner-approved Named/Quick live run, external-network verification, and load testing. Vibe Host is paused. No branch push, service installation, Cloudflare account change, or tunnel publication occurred.
+- [ ] AC12 physical network disconnection. The offline launcher is prepared. This machine remained connected during the rehearsal.
+
+[Cloudflare Tunnel runbook](docs/11-cloudflare-tunnel-deployment.md)
+
+## Phase 8.2.1 · Optional participation code
+
+- `start-seminar.ps1 -Mode Local` retains code protection. Add `-NoParticipationCode` to skip the launcher prompt and clear the Java child's inherited code. The existing backend and frontend already handle code-free admission under the seminar profile. No application rebuild was required.
+- `.\mvnw.cmd -B -ntp test` on Java 21 exited 0 with 95 passed and no failures, errors, or skips. Loopback API checks passed in both admission modes for all three labs, separate balances, expiry and reconnect, exact Origin, CSRF, and body size. A code-free run with an explicit low rate limit returned 200, 200, then 429 with `Retry-After`. A separate local HTTPS fixture verified secure host-only cookies and the admission, Origin, CSRF and isolation checks. The loopback browser entered a lab with one click and completed a REST request without showing a code field.
+- The code-free Quick Tunnel warning appeared before authorization. Declining confirmation left no launcher process record and started no tunnel. A shutdown test found that Windows could return a missing executable path immediately after launch. The launcher now records the resolved executable path, and shutdown still checks the running process path and start time. Reruns stopped the test processes successfully.
+
+[Updated deployment instructions](docs/11-cloudflare-tunnel-deployment.md)

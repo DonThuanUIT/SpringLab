@@ -1,5 +1,6 @@
 package com.springlab.common;
 
+import java.net.URI;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -20,7 +21,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestControllerAdvice
-@Profile("demo")
+@Profile("demo | seminar")
 class ApiProblemAdvice extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiProblemAdvice.class);
 
@@ -58,6 +59,10 @@ class ApiProblemAdvice extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers, HttpStatusCode status,
             WebRequest request) {
         if (body instanceof ProblemDetail problem) {
+            // Spring Framework 7 omits the default type. Keep the documented response field.
+            if (problem.getType() == null) {
+                problem.setType(URI.create("about:blank"));
+            }
             problem.setProperty("requestId", requestId(request));
             RequestTrace.selected(request).ifPresent(trace -> problem.setProperty("trace", trace.snapshot()));
         }

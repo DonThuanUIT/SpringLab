@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { JpaRace } from './pages/JpaRace';
 import { Overview, labNotes, type Lab } from './pages/Overview';
 import { RequestJourney } from './pages/RequestJourney';
 import { TransactionDisaster } from './pages/TransactionDisaster';
-import { useRequest } from './services/api';
+import { Notice, Panel, RequestError } from './components/LabUi';
+import { useRequest, type Problem } from './services/api';
+import { LabSession } from './services/session';
 import './styles.css';
 
 function App() {
@@ -13,13 +15,42 @@ function App() {
   const location = useLocation();
   const health = useRequest<{ status: string }>();
   const catalog = useRequest<Lab[]>();
+  const sessionMode = useRequest<{ mode: 'local' | 'seminar' }>();
+  const connection = useRequest<Problem & { csrfToken?: string }>();
+  const [mode, setMode] = useState<'local' | 'seminar'>();
+  const [token, setToken] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [code, setCode] = useState('');
+  const onExpired = useCallback(() => {
+    setToken(null);
+    setExpired(true);
+  }, []);
+  const labSession = useMemo(() => ({ mode: mode ?? 'local', csrfToken: token, onExpired }),
+    [mode, token, onExpired]);
   const { run: getHealth } = health;
   const { run: getCatalog } = catalog;
+  const { run: getMode } = sessionMode;
+
+  async function connect() {
+    const headers = new Headers({ 'X-SpringLab-Session': 'connect' });
+    if (code) headers.set('X-SpringLab-Code', code.trim());
+    setCode('');
+    const response = await connection.run('/api/v1/session', { method: 'POST', headers });
+    if (response?.ok && typeof response.data?.csrfToken === 'string') {
+      setToken(response.data.csrfToken);
+      setExpired(false);
+    }
+  }
 
   const refresh = useCallback(() => {
     void getHealth('/actuator/health');
     void getCatalog('/api/v1/labs');
-  }, [getHealth, getCatalog]);
+    void getMode('/api/v1/session').then((response) => {
+      if (response?.ok && (response.data?.mode === 'local' || response.data?.mode === 'seminar')) {
+        setMode(response.data.mode);
+      }
+    });
+  }, [getHealth, getCatalog, getMode]);
 
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
@@ -34,6 +65,25 @@ function App() {
   const currentTitle = labs.find((lab) => lab.path === location.pathname)?.title ?? 'SpringLab';
 
   function closeMenu() { setMenuOpen(false); }
+
+  const needsConnection = mode === 'seminar' && !token;
+  const gatedLab = (lab: React.ReactNode) => mode && !needsConnection ? lab :
+    <Panel title={currentTitle}>
+      {!mode ? <Notice>{sessionMode.pending ? 'Đang kiểm tra chế độ thực hành…'
+        : 'Không xác nhận được chế độ thực hành. Kiểm tra lại backend.'}</Notice> :
+        <form onSubmit={(event) => { event.preventDefault(); void connect(); }}>
+          {expired && <Notice tone="warning">Phiên đã hết hạn. Kết nối lại để nhận số dư mới.</Notice>}
+          {connection.reply && !connection.reply.ok && <RequestError reply={connection.reply} />}
+          {connection.reply?.data?.type?.endsWith('participation-code') &&
+            <label className="field-label">Mã tham gia
+              <input type="password" value={code} autoComplete="off" maxLength={128}
+                onChange={(event) => setCode(event.target.value)} />
+            </label>}
+          <button className="button primary" type="submit" disabled={connection.pending}>
+            {expired ? 'Kết nối lại' : 'Bắt đầu phiên ẩn danh'}
+          </button>
+        </form>}
+    </Panel>;
 
   return <div className="shell">
     <a className="skip-link" href="#content">Đến nội dung</a>
@@ -58,7 +108,7 @@ function App() {
           {lab.title}<small>Coming soon</small>
         </span>)}
       </nav>
-      <div className="sidebar-footer"><span aria-hidden="true" />Phiên thực hành local</div>
+      <div className="sidebar-footer"><span aria-hidden="true" />{mode === 'seminar' ? 'Phiên seminar ẩn danh' : mode === 'local' ? 'Phiên thực hành local' : 'Chế độ thực hành chưa xác nhận'}</div>
     </aside>
 
     <div className="workspace">
@@ -71,15 +121,17 @@ function App() {
         </div>
       </header>
       <main className="content" id="content" tabIndex={-1}>
+        <LabSession.Provider value={labSession}>
         <Routes>
           <Route path="/" element={<Overview labs={labs} pending={catalog.pending || !catalog.reply}
             catalogFailed={!!catalog.reply && (!catalog.reply.ok || !Array.isArray(catalog.reply.data))} retry={refresh} />} />
-          <Route path="/labs/rest" element={<RequestJourney />} />
-          <Route path="/labs/transaction" element={<TransactionDisaster />} />
-          <Route path="/labs/jpa" element={<JpaRace />} />
+          <Route path="/labs/rest" element={gatedLab(<RequestJourney />)} />
+          <Route path="/labs/transaction" element={gatedLab(<TransactionDisaster />)} />
+          <Route path="/labs/jpa" element={gatedLab(<JpaRace />)} />
           <Route path="*" element={<div className="panel"><h1>Không tìm thấy trang</h1>
             <Link className="button primary" to="/">Về tổng quan</Link></div>} />
         </Routes>
+        </LabSession.Provider>
       </main>
     </div>
   </div>;

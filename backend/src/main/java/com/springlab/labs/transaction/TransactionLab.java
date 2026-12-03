@@ -3,7 +3,6 @@ package com.springlab.labs.transaction;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
@@ -25,12 +24,11 @@ import static com.springlab.labs.transaction.TransactionResult.Stage.INJECTED_FA
 import static com.springlab.labs.transaction.TransactionResult.Stage.ROLLBACK_COMPLETED;
 
 @Service
-@Profile("demo")
+@Profile("demo | seminar")
 class TransactionLab {
     private static final long AMOUNT = 500_000;
     private static final Logger log = LoggerFactory.getLogger(TransactionLab.class);
 
-    private final Map<SandboxScope, ReentrantLock> locks = Map.of(SandboxScope.LOCAL_DEMO, new ReentrantLock());
     private final AccountSnapshotService snapshots;
     private final IndependentWriteService independent;
     private final AtomicTransferService atomic;
@@ -116,7 +114,7 @@ class TransactionLab {
     }
 
     private <T> T withLock(SandboxScope sandbox, Supplier<T> operation) {
-        ReentrantLock lock = locks.get(sandbox);
+        ReentrantLock lock = sandbox.lock();
         if (!lock.tryLock()) {
             throw conflict("busy", "Lab busy", "Một thao tác khác đang chạy. Hãy thử lại.");
         }

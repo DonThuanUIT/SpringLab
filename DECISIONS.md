@@ -72,3 +72,26 @@ Request Journey echoes accepted values in memory. The demo mapper accepts actual
 Use one shared fetch helper that retains the observed HTTP status, headers and raw body. Each page owns its experiment state and aborts its browser request on unmount. A client abort does not undo a transaction that the backend already accepted. Clear an earlier transaction result as soon as a new action starts. If a mutation fails, require a fresh snapshot or reset before another run.
 
 The real catalog controls experiment links. Direct React routes remain available to explain the lab and show connection errors when the backend is unreachable. The Vite proxy remains the local path to the backend. Checked-in excerpts are imported as text and verified against their labeled Java methods.
+
+
+## D13 · Phase 7.1 security patch baseline
+
+On the dedicated security branch, use Spring Boot's family-level version properties for embedded Tomcat 10.1.62, Jackson BOM 2.21.7 and Log4j 2.25.5. Spring Boot 3.5.16 remains the parent. Bound JSON parser work on the demo ObjectMapper before validation and preserve its existing parse-rejection response. See the [security assessment](docs/07-security-audit.md) for the resolved artifacts, vendor advisories, remaining risks and regression evidence.
+
+The approved local fallback remains on main. Recommend evaluating a supported Boot 4.1 maintenance release after explicit migration approval. Enterprise Boot 3.5 is an alternative if the owner has artifact access and ongoing support. Public hosting requires separate approval, patched toolchains, verified ingress controls and anonymous session isolation.
+
+## D14 · Supported Boot 4.1 baseline on the migration branch
+
+Use Spring Boot 4.1.3, Framework 7.0.11, Servlet 6.1, Hibernate 7.4.15.Final, H2 2.4.240 and native Jackson 3. Keep coordinated Tomcat 11.0.29 and Jackson BOM 3.1.9 patches. Use the Boot-managed Log4j 2.25.5 family. The demo health endpoint now includes readiness during seeding. Preserve the two Boot 3 refs and the original P0 specifications. See the [migration report](docs/08-spring-boot-migration.md) for the owner-authorized scope and verification.
+
+## D15 · Anonymous seminar sessions
+
+Keep `demo` and the default profile semantics. Explicit `seminar` activation requires one trusted origin. Use 256-bit opaque cookie IDs and separate synchronizer tokens, with a bounded single-JVM registry and no personal accounts. Lazily initialize two rows per owner in H2 using a composite primary key. Keep one lock per sandbox through initialization, transactions and expiration cleanup. Use global and per-session fixed-window limits and reject capacity before creating more state. Store an optional event code in deployment secret configuration. The loopback HTTP option uses a distinct development cookie. See [Phase 7.2](docs/09-anonymous-sandbox.md) for verified behavior and remaining hosted prerequisites.
+
+## D16 · Single-JAR production candidate
+
+Use an opt-in `-Pbundle-ui` build and `seminar,bundled` runtime profiles for the verified same-origin candidate. Build the Vite assets from the lockfile first. Spring serves the four known browser routes and fingerprinted static assets. Leave API failures to the backend. Keep the accepted Spring Boot 4.1.3 dependency graph and use patched Java 21 and Node 24 build/runtime tools. Require Linux ZIP extraction and checksum tools for the existing wrapper. Keep one backend JVM until the in-memory ownership model changes. The native Vibe Host flow is conditional on private API routing and a production static server. Keep the candidate local until runtime, routing, quota, certificate and auto-deploy settings are verified and deployment is authorized. [Runbook](docs/10-vibe-host-deployment.md)
+
+## D17 · Self-hosted seminar ingress
+
+Pause Vibe Host after its backend-only Nixpacks selections. Keep the verified application and Docker build intact. Use one packaged JVM on loopback behind an owner-approved Cloudflare Tunnel. Prefer an access-controlled Named Tunnel with an authenticated readiness probe. Quick Tunnel requires explicit public-test approval. Keep local rehearsal independent of the connector. Neither tunnel mode weakens the seminar profile or forwards trust to request headers. [Deployment runbook](docs/11-cloudflare-tunnel-deployment.md)

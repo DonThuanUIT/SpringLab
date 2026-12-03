@@ -17,7 +17,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import static com.springlab.common.RequestTrace.Stage.FILTER_ENTER;
 
 @Component
-@Profile("demo")
+@Profile("demo | seminar")
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 class RequestJourneyTraceFilter extends OncePerRequestFilter {
     @Override

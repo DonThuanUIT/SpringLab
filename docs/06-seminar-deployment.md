@@ -1,8 +1,8 @@
 # SpringLab seminar deployment proposal
 
-2026-12-01 · Phase 3 review
+2026-12-01 · Phase 7.3 production candidate
 
-The preferred hosting candidate is Vibe Host's native two-service flow. The verified loopback setup remains the offline seminar fallback. The local setup now includes the transaction and JPA APIs. Hosted packaging, configuration, and public access are proposals for a later review.
+The selected deployment candidate is the combined executable JAR verified on loopback. The native two-service flow remains an option if this account supports private API routing under the same browser origin and production static serving. Vibe Host settings and hosted traffic require separate verification. [Deployment runbook](10-vibe-host-deployment.md)
 
 ## What is confirmed
 
@@ -17,7 +17,7 @@ The preferred hosting candidate is Vibe Host's native two-service flow. The veri
 
 First verify Java 21 in the build and runtime, Maven Wrapper execution, dependency downloads, Node 24, project roots, how Vite's `dist/` is served, and how the platform sets the listening port and performs health checks. Verify that the backend can stay private, that frontend ingress can forward both API and health paths, and that an access-controlled rehearsal can run without publishing the application. Confirm quotas and allocations for build and runtime separately. Measure build resource peaks, JVM warm-up and steady-state memory, and a small concurrent rehearsal before estimating capacity.
 
-Use a future, explicitly activated `seminar` Spring profile with the platform-provided port and an explicit ingress-compatible bind address. For example, `server.port=${PORT}` is appropriate only if the platform confirms the variable name and its value. Require those values at startup and verify proxy reachability, forwarding of HTTPS scheme, and health behavior. Keep local defaults at `127.0.0.1:8080`. The hosting profile should activate labs only after hosted sandboxing and access controls are wired. Phase 2 has no hosting profile or hosted override. [Spring Boot externalized configuration](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html)
+Use the explicitly activated `seminar` profile implemented in Phase 7.2. Configure `springlab.seminar.origin` for the exact HTTPS frontend origin and use Spring's standard `server.port` and `server.address` properties after confirming the platform's ingress rules. No platform-specific variable name is assumed. The packaged implementation was exercised on loopback only. [Profile and session verification](09-anonymous-sandbox.md)
 
 Keep browser fetch URLs relative for the preferred same-origin path. Serve frontend assets and SPA route fallback on the proposed origin, route `/api/**` and the exact `/actuator/health` path to the private Java service, and preserve method, body, status, and response headers. API paths must reach the backend before SPA fallback. Vite's `server.proxy` applies to development and is absent from the static production output. Automatic service connection still requires an actual browser and HTTP smoke test from the deployed origin. [Vite server configuration](https://vite.dev/config/server-options.html#server-proxy)
 
@@ -25,7 +25,7 @@ If the provider only offers separate browser-visible origins, it would require e
 
 ### Single executable JAR
 
-A future packaging step could build the Vite assets, bundle them as Spring Boot static resources, and run one executable JAR on Java 21. One port can serve the browser, API and health at the same origin, using one runtime slot if the platform supports Java artifacts. This requires a repeatable combined build and a browser-route fallback that excludes API and Actuator paths. The current Maven backend build does not bundle the frontend. Hosting compatibility, build quotas and static routing remain unverified.
+Phase 7.3 verified the optional Maven `-Pbundle-ui` build and the `seminar,bundled` profiles. One address serves the static bundle, API, and health. Browser route refresh and API error handling were verified locally. Vibe Host still needs to confirm a repository-root build or executable JAR intake, patched JVM availability, one private service slot and ingress settings. [Build and private rehearsal](10-vibe-host-deployment.md)
 
 ### Single container
 
@@ -39,15 +39,13 @@ Use two local terminals and the exact commands in [IMPLEMENTATION_STATUS.md](../
 
 SpringLab is an interactive educational playground. Visitors open the site and run experiments directly, without enrollment or an account. The product excludes personal registration, personal login, user profiles, password management, and persistent personal data.
 
-A future public rollout requires anonymous, server-managed sessions and isolated sandboxes before mutable experiments are exposed. A session exists to scope temporary experiment state. It carries an opaque ID and expires along with its sandbox data. Security Arena identities, if that lab is added later, are fictional credentials for the security exercise only. They grant no site-level account or access to another visitor's sandbox. The local demo keeps using `LOCAL_DEMO`.
+Phase 7.2 implements anonymous, server-managed sessions and isolated sandboxes. Public rollout still requires platform and ingress verification. A session exists to scope temporary experiment state. It carries an opaque ID and expires along with its sandbox data. Security Arena identities, if that lab is added later, are fictional credentials for the security exercise only. They grant no site-level account or access to another visitor's sandbox. The local demo keeps using `LOCAL_DEMO`.
 
-## Evolving the local sandbox to seminar sessions
+## Seminar sessions and deployment prerequisites
 
-1. **Ownership.** Today `SandboxScope.LOCAL_DEMO` is selected by the controller, passed into read/reset and both transaction strategies, and resolved by `AccountStore` to the two fixed H2 rows. For sessions, use an immutable server-issued scope key and a sandbox record with timestamps. Give account rows a sandbox owner and a unique `(sandbox_id, account_slot)` constraint. Initialize A and B in one transaction and scope every snapshot, update, and reset by sandbox plus slot. Keep IDs 1 and 2 as logical API labels within each sandbox. The independent and atomic proxy boundaries can stay as they are.
-2. **Identity.** Resolve the scope from an opaque server-managed session at the web boundary. Issue a high-entropy ID and a host-only `HttpOnly` cookie over HTTPS with `Secure`, an appropriate path, and `SameSite=Lax` for the same-origin design. Verify cross-site cookie behavior explicitly if that deployment becomes necessary. Never accept a caller-supplied sandbox key as authorization. An invalid or expired hosted session must never fall back to the shared local scope.
-3. **Lock and lifetime.** Key run/reset/snapshot locks by scope. Keep one backend JVM while the database and locks remain process-local. Expire idle sessions and enforce a maximum lifetime. Mark a scope expiring, prevent new runs, and delete its two account rows transactionally only once active work releases its lease. Remove the lock only after cleanup and all lock references are gone. Recheck expiration while acquiring a lease so a cleanup race cannot resurrect a deleted sandbox.
-4. **Bounds.** Configure a maximum active sandbox count, bounded concurrent work and connection pools, a body size cap, and per-session and per-IP creation and mutation limits. Return a controlled refusal at capacity. Choose numeric limits after a private load test, including startup, burst and expiration behavior. Keep account data fictional and telemetry free of session cookies and secrets.
-5. **Isolation checks.** Use two distinct HTTP session jars. Prove one user's snapshot and reset cannot observe or mutate the other's balances, and a caller-supplied ID cannot select another scope. Hold a flushed debit and show that the same scope returns busy while the other scope can finish. Verify cleanup and recreation, expiration during an active run, maximum session count, malformed cookie handling, and the four transaction outcomes per sandbox. Keep AC04–AC07 running for the loopback profile.
+Phase 7.2 resolves a server-owned sandbox from an opaque cookie, initializes A/B on first transaction access and scopes snapshots, transfers and resets by owner. The sandbox and lock live in one JVM, with bounded capacity and periodic idle and maximum-lifetime cleanup. The frontend reconnects explicitly after losing a session. Initial defaults allow up to 50 active session slots and eight concurrent API requests. The local rehearsal used six simultaneous visitors. Vibe Host capacity remains unverified. [Lifecycle and measured local evidence](09-anonymous-sandbox.md)
+
+An optional event participation code can be configured as a secret before startup. The app expects a same-origin HTTPS frontend and backend routing. Cookies are Secure, HttpOnly, host-only and SameSite=Strict in seminar HTTPS mode. Mutating calls also require an exact configured Origin and, after admission, a CSRF token. The application does not trust caller forwarding headers. Separate-origin hosting would require another reviewed design and deployment verification.
 
 ## Public access safeguards
 

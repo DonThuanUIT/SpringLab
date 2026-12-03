@@ -9,3 +9,8 @@ spring:
       hibernate.cache.use_query_cache: false
       hibernate.default_batch_fetch_size: 0
       hibernate.use_sql_comments: false
+management:
+  health:
+    readinessstate:
+      # Report startup readiness on the existing health endpoint after the seed runner commits.
+      enabled: true
