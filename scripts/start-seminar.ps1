@@ -8,6 +8,7 @@ param(
     [guid]$TunnelId,
     [string]$CredentialsFile,
     [switch]$AllowPublicQuickTunnel,
+    [switch]$NoParticipationCode,
     [ValidateRange(1024, 65535)][int]$Port = 8080,
     [ValidateRange(64, 1024)][int]$InitialHeapMiB = 128,
     [ValidateRange(128, 2048)][int]$MaxHeapMiB = 384,
@@ -47,7 +48,8 @@ function Start-SeminarChild($kind, $binary, $arguments, $settings) {
             kind = $kind
             pid = $child.Id
             startedUtcTicks = $child.StartTime.ToUniversalTime().Ticks
-            path = $child.Path
+            # The child path metadata may be unavailable immediately after launch.
+            path = $binary
         })
         Save-SeminarState $children $runId
     } catch {
@@ -127,7 +129,7 @@ if (-not $JavaHome) { throw 'Set JAVA_HOME or pass -JavaHome with a patched Java
 $java = (Get-Item -LiteralPath (Join-Path $JavaHome 'bin/java.exe')).FullName
 # Avoid evaluating settings normally inherited by the JVM, including during the version probe.
 $cleanEnvironment = @{}
-Get-ChildItem Env: | Where-Object Name -Match '^(JAVA_TOOL_OPTIONS$|_JAVA_OPTIONS$|JDK_JAVA_OPTIONS$|SPRING_|SPRINGLAB_|SERVER_|MANAGEMENT_|LOGGING_|TUNNEL_|CF_|CLOUDFLARE_)' |
+Get-ChildItem Env: | Where-Object Name -Match '^(JAVA_TOOL_OPTIONS$|_JAVA_OPTIONS$|JDK_JAVA_OPTIONS$|SPRING_|SPRINGLAB[_.]|SERVER_|MANAGEMENT_|LOGGING_|TUNNEL_|CF_|CLOUDFLARE_)' |
     ForEach-Object { $cleanEnvironment[$_.Name] = $null }
 $versionProbe = [Diagnostics.ProcessStartInfo]::new($java, '-version')
 $versionProbe.UseShellExecute = $false
@@ -194,22 +196,28 @@ try {
     }
     $guard = Get-SeminarPortGuard $Port
     if ($Mode -ne 'Local') {
+        if ($Mode -eq 'Quick' -and $NoParticipationCode) {
+            Write-Warning 'Public Quick Tunnel without a participation code: anyone with the URL can start an anonymous session. Use Named mode with Cloudflare Access for a private rehearsal.'
+        }
         $confirmation = if ($Mode -eq 'Quick') { 'PUBLIC QUICK TUNNEL' } else { 'PRIVATE NAMED TUNNEL' }
         if ((Read-Host "Type $confirmation to authorize this external connection") -cne $confirmation) {
             throw 'Owner confirmation was not given.'
         }
     }
-    $code = $env:SPRINGLAB_SEMINAR_PARTICIPATION_CODE
-    if (-not $code) {
-        $inputSecret = Read-Host 'Seminar participation code (8-128 printable ASCII characters, no spaces)' -AsSecureString
-        $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($inputSecret)
-        try { $code = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) }
-        finally {
-            [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
-            $inputSecret.Dispose()
+    $code = $null
+    if (-not $NoParticipationCode) {
+        $code = $env:SPRINGLAB_SEMINAR_PARTICIPATION_CODE
+        if (-not $code) {
+            $inputSecret = Read-Host 'Seminar participation code (8-128 printable ASCII characters, no spaces)' -AsSecureString
+            $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($inputSecret)
+            try { $code = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer) }
+            finally {
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+                $inputSecret.Dispose()
+            }
         }
+        if ($code -cnotmatch '\A[!-~]{8,128}\z') { throw 'The seminar participation code does not meet the required format.' }
     }
-    if ($code -cnotmatch '\A[!-~]{8,128}\z') { throw 'The seminar participation code does not meet the required format.' }
     $local = "http://127.0.0.1:$Port"
     $origin = $local
     $connectorLaunch = @{

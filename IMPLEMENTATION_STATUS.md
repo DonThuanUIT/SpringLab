@@ -348,3 +348,11 @@ See the [deployment runbook](docs/10-vibe-host-deployment.md) for exact startup,
 - [ ] AC12 physical network disconnection. The offline launcher is prepared. This machine remained connected during the rehearsal.
 
 [Cloudflare Tunnel runbook](docs/11-cloudflare-tunnel-deployment.md)
+
+## Phase 8.2.1 · Optional participation code
+
+- `start-seminar.ps1 -Mode Local` retains code protection. Add `-NoParticipationCode` to skip the launcher prompt and clear the Java child's inherited code. The existing backend and frontend already handle code-free admission under the seminar profile. No application rebuild was required.
+- `.\mvnw.cmd -B -ntp test` on Java 21 exited 0 with 95 passed and no failures, errors, or skips. Loopback API checks passed in both admission modes for all three labs, separate balances, expiry and reconnect, exact Origin, CSRF, and body size. A code-free run with an explicit low rate limit returned 200, 200, then 429 with `Retry-After`. A separate local HTTPS fixture verified secure host-only cookies and the admission, Origin, CSRF and isolation checks. The loopback browser entered a lab with one click and completed a REST request without showing a code field.
+- The code-free Quick Tunnel warning appeared before authorization. Declining confirmation left no launcher process record and started no tunnel. A shutdown test found that Windows could return a missing executable path immediately after launch. The launcher now records the resolved executable path, and shutdown still checks the running process path and start time. Reruns stopped the test processes successfully.
+
+[Updated deployment instructions](docs/11-cloudflare-tunnel-deployment.md)
